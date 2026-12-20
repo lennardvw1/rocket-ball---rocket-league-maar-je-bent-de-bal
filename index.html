@@ -41,9 +41,9 @@
         .skin-row{display:flex;gap:5px}
         .skin-btn{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}
         .skin-btn.selected{border-color:#fff;transform:scale(1.15)}
-        .ready-btn,.play-btn{flex:1;padding:11px;font-size:.95rem;font-weight:900;border-radius:11px;cursor:pointer;text-transform:uppercase;border:none}
-        .ready-btn{background:#1e293b;border:2px solid #fb923c;color:#fdba74}
-        .ready-btn.is-ready{background:#16a34a;border-color:#4ade80;color:#fff}
+        .ready-btn,.play-btn{flex:1;padding:11px;font-size:.95rem;font-weight:900;border-radius:11px;cursor:pointer;text-transform:uppercase;border:none;transition:all .2s}
+        .ready-btn{background:transparent;border:2px solid #22c55e;color:#4ade80}
+        .ready-btn.is-ready{background:#16a34a;border:2px solid #4ade80;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.45)}
         .play-btn{flex:1.4;background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff}
         .play-btn:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
 
@@ -189,7 +189,7 @@
             </div>
 
             <div class="lobby-actions">
-                <button class="ready-btn" id="ready-toggle-btn">Niet Ready</button>
+                <button class="ready-btn" id="ready-toggle-btn">Ready</button>
                 <button class="play-btn" id="start-game-btn" disabled>Wacht op Ready...</button>
             </div>
         </div>
@@ -334,7 +334,6 @@
             document.getElementById('start-menu').classList.add('hidden');
             document.getElementById('paint-studio-bar').classList.add('active');
 
-            // Zet bal hoog in de lucht en verberg auto's & vloer zodat je de onderkant vrij kunt bekijken en verven!
             ball.pos.set(0, 12, 0);
             ball.vel.set(0, 0, 0);
             ballMesh.position.copy(ball.pos);
@@ -350,7 +349,6 @@
             document.getElementById('paint-studio-bar').classList.remove('active');
             document.getElementById('start-menu').classList.remove('hidden');
 
-            // Herstel arena, auto's en balpositie
             cars.forEach(c => { c.mesh.visible = true; });
             if (arenaGroup) arenaGroup.visible = true;
             boostPads.forEach(p => { p.mesh.visible = p.active; });
@@ -593,7 +591,7 @@
         function toggleLocalReady() {
             isLocalReady = !isLocalReady;
             const btn = document.getElementById('ready-toggle-btn');
-            btn.textContent = isLocalReady ? 'READY!' : 'Niet Ready';
+            btn.textContent = 'Ready';
             btn.classList.toggle('is-ready', isLocalReady);
             updateLobbyUI(); sendImmediateState();
         }
@@ -601,7 +599,7 @@
         function openLobbyMenu() {
             isMenuOpen = true; isLocalReady = false;
             const btn = document.getElementById('ready-toggle-btn');
-            btn.textContent = 'Niet Ready'; btn.classList.remove('is-ready');
+            btn.textContent = 'Ready'; btn.classList.remove('is-ready');
             document.getElementById('start-menu').classList.remove('hidden');
             updateLobbyUI(); sendImmediateState();
         }
@@ -651,7 +649,7 @@
             if (!clean || clean === myRoomCode || !peer) return;
             document.getElementById('mp-status').textContent = 'Verbinden...';
             isHost = false; isLocalReady = false;
-            document.getElementById('ready-toggle-btn').textContent = 'Niet Ready';
+            document.getElementById('ready-toggle-btn').textContent = 'Ready';
             document.getElementById('ready-toggle-btn').classList.remove('is-ready');
             if (hostConn) hostConn.close();
             Object.values(clientConns).forEach(c => c.close());
@@ -723,6 +721,12 @@
                 timeLeft = d.timeLeft; updateTimerUI();
             } else if (d.type === 'goal_event' && !isHost) {
                 triggerGoal(d.team, true);
+            } else if (d.type === 'reset_event' && !isHost) {
+                resetPositions();
+            } else if (d.type === 'car_hit' && d.pid === peer?.id) {
+                ball.vel.set(d.vx, d.vy, d.vz);
+                if (!ball.invisible) spawnParticles(ball.pos, d.team === 'blue' ? 0x38bdf8 : 0xfb923c, 14);
+                if (!splitScreen) rumble(160, 0.7, 0.9);
             } else if (d.type === 'shockwave') {
                 spawnParticles(new THREE.Vector3(d.x, d.y, d.z), 0xa78bfa, 20, 1.2);
             }
@@ -957,6 +961,7 @@
             ball.vel.set(0, 0, 0); ball.boost = 100;
             p2Ball.pos.set(4, p2Ball.radius, 0); p2Ball.vel.set(0, 0, 0); p2Ball.boost = 100;
             cars.forEach(c => { c.pos.copy(c.startPos); c.netPos.copy(c.startPos); c.vel.set(0, 0, 0); c.yaw = c.team === 'blue' ? Math.PI : 0; c.stun = 0; });
+            if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send({ type: 'reset_event' }); });
         }
 
         function spawnParticles(pos, col, count = 12, spd = 1) {
@@ -1061,6 +1066,14 @@
                 else rb.mesh.position.lerp(predicted, 1 - Math.exp(-25 * rawDt));
                 rb.mesh.rotation.x += rb.vel.z * rawDt * 0.4;
                 rb.mesh.rotation.z -= rb.vel.x * rawDt * 0.4;
+
+                // Host controleert of een online speler in het doel belandt
+                if (isHost && !isMenuOpen && !isGameOver && !isGoalPause) {
+                    const p = rb.mesh.position;
+                    const inGoal = Math.abs(p.x) < (GOAL_W / 2 - ball.radius * 0.5) && p.y < GOAL_H;
+                    if (inGoal && p.z > FIELD_L / 2 + 1.5) triggerGoal('orange');
+                    else if (inGoal && p.z < -FIELD_L / 2 - 1.5) triggerGoal('blue');
+                }
             });
 
             if (isPainting3D) {
@@ -1216,6 +1229,7 @@
                     car.mesh.position.copy(car.pos); car.mesh.rotation.y = car.yaw;
                 }
 
+                // Botsing met lokale P1 en P2
                 [ball, ...(splitScreen ? [p2Ball] : [])].forEach((bObj, idx) => {
                     const cCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
                     const dist = bObj.pos.distanceTo(cCenter);
@@ -1229,6 +1243,27 @@
                         if (!splitScreen) rumble(160, 0.7, 0.9);
                     }
                 });
+
+                // Host stuurt ook AI-treffers door naar online spelers
+                if (isHost) {
+                    const cCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
+                    Object.entries(remoteBalls).forEach(([pid, rb]) => {
+                        const dist = rb.mesh.position.distanceTo(cCenter);
+                        if (dist < ball.radius + 2.8 && (!rb.lastHit || now - rb.lastHit > 250)) {
+                            rb.lastHit = now;
+                            const n = rb.mesh.position.clone().sub(cCenter).normalize();
+                            const vx = n.x * 48 + car.vel.x * 0.8;
+                            const vz = n.z * 48 + car.vel.z * 0.8;
+                            const vy = Math.max(rb.vel.y, 16);
+                            rb.netPos.copy(cCenter).addScaledVector(n, ball.radius + 2.9);
+                            rb.vel.set(vx, vy, vz);
+                            if (!rb.invis) spawnParticles(rb.mesh.position, car.team === 'blue' ? 0x38bdf8 : 0xfb923c, 14);
+                            if (clientConns[pid]?.open) {
+                                clientConns[pid].send({ type: 'car_hit', pid, vx, vy, vz, team: car.team });
+                            }
+                        }
+                    });
+                }
             });
         }
 
