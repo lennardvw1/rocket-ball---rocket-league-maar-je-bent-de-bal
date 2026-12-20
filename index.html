@@ -1,11 +1,9 @@
-# Rocket League 3D: Ultimate Edition
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rocket League 3D: Ultimate Edition</title>
+    <title>Rocket League 3D: Online Multiplayer</title>
     <style>
         * {
             box-sizing: border-box;
@@ -36,78 +34,199 @@
             position: absolute;
             inset: 0;
             z-index: 50;
-            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85) 0%, rgba(5, 8, 17, 0.96) 100%);
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(5, 8, 17, 0.97) 100%);
             backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
             text-align: center;
-            transition: opacity 0.4s ease;
+            overflow-y: auto;
+            transition: opacity 0.35s ease;
         }
         #start-menu.hidden {
             opacity: 0;
             pointer-events: none;
         }
         .menu-card {
-            background: rgba(30, 41, 59, 0.7);
+            background: rgba(30, 41, 59, 0.78);
             border: 2px solid rgba(56, 189, 248, 0.4);
             border-radius: 24px;
-            padding: 32px;
-            max-width: 580px;
+            padding: 24px 28px;
+            max-width: 640px;
             width: 100%;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
         }
         .menu-title {
-            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 2px;
             background: linear-gradient(90deg, #38bdf8, #ffffff, #fb923c);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .menu-subtitle {
             color: #94a3b8;
-            font-size: 1rem;
-            margin-bottom: 24px;
+            font-size: 0.92rem;
+            margin-bottom: 18px;
         }
+
+        /* MULTIPLAYER BOX */
+        .mp-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .mp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .mp-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .mp-status {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .mp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 540px) {
+            .mp-grid { grid-template-columns: 1fr; }
+        }
+        .mp-box {
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+        .mp-box-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .code-display {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .code-val {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #facc15;
+            font-family: monospace;
+            font-size: 1.05rem;
+            font-weight: 900;
+            padding: 6px 8px;
+            border-radius: 6px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .join-input {
+            flex: 1;
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #ffffff;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 6px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .join-input:focus {
+            border-color: #38bdf8;
+        }
+        .mini-btn {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .mini-btn:hover { background: #0369a1; }
+        .player-list {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .player-pill {
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        /* SETTINGS GRID */
         .settings-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            margin-bottom: 24px;
+            gap: 10px;
+            margin-bottom: 18px;
             text-align: left;
         }
         .setting-box {
             background: rgba(15, 23, 42, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 12px;
+            padding: 10px;
             border-radius: 12px;
         }
         .setting-label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: #94a3b8;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 700;
         }
         .option-row {
             display: flex;
-            gap: 6px;
+            gap: 5px;
         }
         .opt-btn {
             flex: 1;
             background: #1e293b;
             border: 1px solid #334155;
             color: #cbd5e1;
-            padding: 8px 4px;
+            padding: 7px 4px;
             border-radius: 8px;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s;
@@ -116,16 +235,16 @@
             background: #0284c7;
             border-color: #38bdf8;
             color: #ffffff;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
         }
         .skin-row {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             justify-content: space-between;
         }
         .skin-btn {
-            width: 34px;
-            height: 34px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             border: 3px solid transparent;
             cursor: pointer;
@@ -134,15 +253,15 @@
         .skin-btn.selected {
             border-color: #ffffff;
             transform: scale(1.15);
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
         }
         .play-btn {
             width: 100%;
             background: linear-gradient(135deg, #2563eb, #0284c7);
             color: white;
             border: none;
-            padding: 16px;
-            font-size: 1.25rem;
+            padding: 14px;
+            font-size: 1.15rem;
             font-weight: 900;
             border-radius: 14px;
             cursor: pointer;
@@ -151,9 +270,7 @@
             box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
             transition: transform 0.1s;
         }
-        .play-btn:active {
-            transform: scale(0.97);
-        }
+        .play-btn:active { transform: scale(0.97); }
 
         /* TOP HUD */
         #hud {
@@ -167,25 +284,25 @@
             background: rgba(15, 23, 42, 0.85);
             border: 2px solid rgba(255, 255, 255, 0.15);
             border-radius: 16px;
-            padding: 6px 18px;
+            padding: 6px 16px;
             backdrop-filter: blur(8px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-            gap: 15px;
+            gap: 14px;
         }
         .team-score {
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-width: 65px;
+            min-width: 60px;
         }
         .team-name {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 800;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
         .score-val {
-            font-size: 1.8rem;
+            font-size: 1.7rem;
             font-weight: 900;
             line-height: 1;
         }
@@ -198,14 +315,14 @@
             align-items: center;
             border-left: 1px solid rgba(255,255,255,0.1);
             border-right: 1px solid rgba(255,255,255,0.1);
-            padding: 0 14px;
+            padding: 0 12px;
         }
         #timer {
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
         }
-        #inf-badge {
+        #online-count-badge {
             font-size: 0.65rem;
             font-weight: 800;
             color: #4ade80;
@@ -217,13 +334,11 @@
             color: white;
             padding: 6px 10px;
             border-radius: 8px;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 800;
             cursor: pointer;
         }
-        #menu-toggle-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+        #menu-toggle-btn:hover { background: rgba(255, 255, 255, 0.2); }
 
         /* BOOST METER */
         #boost-wrapper {
@@ -231,8 +346,8 @@
             top: 12px;
             right: 15px;
             z-index: 10;
-            width: 78px;
-            height: 78px;
+            width: 74px;
+            height: 74px;
             border-radius: 50%;
             background: rgba(15, 23, 42, 0.88);
             border: 2px solid rgba(255, 255, 255, 0.2);
@@ -247,32 +362,32 @@
             position: absolute;
             top: -2px;
             left: -2px;
-            width: 78px;
-            height: 78px;
+            width: 74px;
+            height: 74px;
             transform: rotate(-90deg);
         }
         #boost-circle {
             fill: none;
             stroke: #facc15;
             stroke-width: 5;
-            stroke-dasharray: 220;
+            stroke-dasharray: 208;
             stroke-dashoffset: 0;
             transition: stroke-dashoffset 0.1s linear, stroke 0.2s;
         }
         #boost-num {
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 900;
             color: #facc15;
             line-height: 1;
         }
         #boost-lbl {
-            font-size: 0.55rem;
+            font-size: 0.52rem;
             font-weight: 700;
             letter-spacing: 1px;
             color: #cbd5e1;
         }
 
-        /* UITGEBREID ACTIE KNOPPENPANEEL (ONDERAAN SCHERM - ALTIJD KLIKBAAR & TOUCH) */
+        /* UITGEBREID ACTIE KNOPPENPANEEL */
         #action-dock {
             position: absolute;
             bottom: 14px;
@@ -282,10 +397,10 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 18px;
             backdrop-filter: blur(8px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
@@ -296,14 +411,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-width: 66px;
-            height: 54px;
-            padding: 4px 8px;
+            min-width: 62px;
+            height: 52px;
+            padding: 4px 7px;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.25);
             color: #ffffff;
             font-weight: 800;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             cursor: pointer;
             touch-action: none;
             transition: transform 0.08s, filter 0.1s;
@@ -313,15 +428,14 @@
             filter: brightness(1.3);
         }
         .act-key {
-            font-size: 0.6rem;
+            font-size: 0.58rem;
             opacity: 0.8;
             background: rgba(0,0,0,0.35);
             padding: 1px 5px;
             border-radius: 4px;
-            margin-top: 3px;
+            margin-top: 2px;
         }
 
-        /* Kleuren per actieknop */
         .btn-jump { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; }
         .btn-boost { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fbbf24; }
         .btn-dash { background: linear-gradient(135deg, #059669, #047857); border-color: #34d399; }
@@ -331,7 +445,7 @@
         .btn-slowmo { background: linear-gradient(135deg, #0891b2, #155e75); border-color: #22d3ee; }
         .btn-cam { background: linear-gradient(135deg, #475569, #334155); border-color: #94a3b8; }
 
-        /* LINKS: MOBIELE JOYSTICK OF WASD INFO */
+        /* LINKS: VIRTUELE JOYSTICK */
         #left-controls {
             position: absolute;
             bottom: 85px;
@@ -339,8 +453,8 @@
             z-index: 14;
         }
         .joystick-base {
-            width: 105px;
-            height: 105px;
+            width: 100px;
+            height: 100px;
             background: rgba(255, 255, 255, 0.1);
             border: 2px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
@@ -348,15 +462,35 @@
             touch-action: none;
         }
         .joystick-knob {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             background: rgba(56, 189, 248, 0.85);
             border-radius: 50%;
             position: absolute;
-            top: 28px;
-            left: 28px;
+            top: 27px;
+            left: 27px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
+
+        /* TOAST MELDING */
+        #toast {
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #38bdf8;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        #toast.show { opacity: 1; }
 
         /* GOAL / END BANNER */
         #banner {
@@ -381,14 +515,14 @@
             pointer-events: auto;
         }
         #banner-title {
-            font-size: 2.5rem;
+            font-size: 2.4rem;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 2px;
             margin-bottom: 8px;
         }
         #banner-sub {
-            font-size: 1.05rem;
+            font-size: 1rem;
             color: #cbd5e1;
             margin-bottom: 16px;
         }
@@ -408,21 +542,54 @@
             cursor: pointer;
         }
     </style>
+    <!-- Three.js & PeerJS (100% compatibel met GitHub Pages static hosting) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 </head>
 <body>
 
     <div id="game-container"></div>
+    <div id="toast">Gekopieerd!</div>
 
     <!-- START MENU SCHERM -->
     <div id="start-menu">
         <div class="menu-card">
             <div class="menu-title">Rocket Ball 3D</div>
-            <div class="menu-subtitle">Jij bent de bal. Overleef de AI-chaos met superkrachten & oneindig springen!</div>
+            <div class="menu-subtitle">Online Multiplayer (Meerdere Ballen) + AI Teams & Inf Springen</div>
+
+            <!-- ONLINE MULTIPLAYER SECTIE -->
+            <div class="mp-panel">
+                <div class="mp-header">
+                    <span class="mp-title">Online Multiplayer (GitHub Pages P2P)</span>
+                    <span class="mp-status" id="mp-status">Verbinden...</span>
+                </div>
+                <div class="mp-grid">
+                    <div class="mp-box">
+                        <span class="mp-box-label">1. Jouw Kamer Code (Deel met vrienden)</span>
+                        <div class="code-display">
+                            <span class="code-val" id="my-room-code">------</span>
+                            <button class="mini-btn" id="copy-code-btn">Kopieer</button>
+                            <button class="mini-btn" id="copy-link-btn" style="background:#059669;">Link</button>
+                        </div>
+                    </div>
+                    <div class="mp-box">
+                        <span class="mp-box-label">2. Join Vriend's Kamer</span>
+                        <div class="code-display">
+                            <input type="text" class="join-input" id="join-code-input" placeholder="CODE..." maxlength="10">
+                            <button class="mini-btn" id="join-btn" style="background:#d97706;">Join</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="player-list" id="player-list">
+                    <span>Ballen in lobby:</span>
+                    <span class="player-pill">Jij (Host)</span>
+                </div>
+            </div>
             
+            <!-- INSTELLINGEN -->
             <div class="settings-grid">
                 <div class="setting-box">
-                    <span class="setting-label">Aantal AI Auto's</span>
+                    <span class="setting-label">AI Auto's per Team</span>
                     <div class="option-row" id="opt-ai-count">
                         <button class="opt-btn" data-val="1">1v1</button>
                         <button class="opt-btn selected" data-val="2">2v2</button>
@@ -472,7 +639,7 @@
         </div>
         <div class="center-info">
             <span id="timer">03:00</span>
-            <span id="inf-badge">INF SPRINGEN AAN</span>
+            <span id="online-count-badge">1 BAL ONLINE &bull; INF JUMP</span>
         </div>
         <div class="team-score">
             <span class="team-name orange-text">Oranje AI</span>
@@ -483,14 +650,14 @@
 
     <!-- BOOST METER -->
     <div id="boost-wrapper">
-        <svg id="boost-ring" viewBox="0 0 78 78">
-            <circle id="boost-circle" cx="39" cy="39" r="35"></circle>
+        <svg id="boost-ring" viewBox="0 0 74 74">
+            <circle id="boost-circle" cx="37" cy="37" r="33"></circle>
         </svg>
         <span id="boost-num">100</span>
         <span id="boost-lbl">BOOST</span>
     </div>
 
-    <!-- LINKS: VIRTUELE JOYSTICK (VOOR TOUCH & MUIS) -->
+    <!-- LINKS: VIRTUELE JOYSTICK -->
     <div id="left-controls">
         <div class="joystick-base" id="joy-base" title="Beweeg bal (of gebruik WASD / Pijltjes)">
             <div class="joystick-knob" id="joy-knob"></div>
@@ -555,7 +722,7 @@
         let cars = [];
         let particles = [];
 
-        // Menu Instellingen (Standaardwaarden)
+        // Menu Instellingen
         const config = {
             aiPerTeam: 2,
             aiSpeed: 35,
@@ -566,12 +733,12 @@
         // Arena Afmetingen
         const FIELD_W = 84;
         const FIELD_L = 130;
-        const WALL_H = 34; // Extra hoog plafond voor oneindig springen!
+        const WALL_H = 34;
         const GOAL_W = 24;
         const GOAL_H = 11;
         const GOAL_D = 12;
 
-        // Speler (De Bal) Physics
+        // Lokale Speler (De Bal)
         const ball = {
             pos: new THREE.Vector3(0, 2.2, 0),
             vel: new THREE.Vector3(0, 0, 0),
@@ -583,10 +750,20 @@
             shockwaveTimer: 0
         };
 
+        // Online Multiplayer State (PeerJS P2P)
+        const ROOM_PREFIX = 'RLBALL3D-';
+        let peer = null;
+        let myRoomCode = '';
+        let isHost = true;
+        let hostConn = null; // Als client: verbinding met host
+        let clientConns = {}; // Als host: peerId -> DataConnection
+        let remoteBalls = {}; // peerId -> { pos, vel, color, mesh, ring, light, targetPos }
+        let netSyncAccum = 0;
+
         // Camera Modes & Orbit
         let camYaw = 0;
         let camPitch = 0.35;
-        let camMode = 0; // 0 = Vrij draaien, 1 = Top-Down hoog, 2 = Dichtbij actie
+        let camMode = 0;
         let isDragging = false;
         let prevMouse = { x: 0, y: 0 };
 
@@ -604,6 +781,30 @@
         const keys = {};
         let joyInput = { x: 0, y: 0 };
         let btnBoostActive = false;
+
+        // --- HELPER: TOAST ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Gekopieerd naar klembord!');
+            } catch (e) {
+                showToast('Code: ' + text);
+            }
+            document.body.removeChild(ta);
+        }
 
         // --- INITIALISATIE ---
         function init() {
@@ -629,11 +830,308 @@
             spawnAICars();
             setupMenuEvents();
             setupGameEvents();
+            initMultiplayer();
 
             lastTime = performance.now();
             animate(lastTime);
         }
 
+        // --- ONLINE MULTIPLAYER (PEERJS P2P VOOR GITHUB PAGES) ---
+        function generateShortCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for (let i = 0; i < 6; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        function initMultiplayer() {
+            if (typeof Peer === 'undefined') {
+                document.getElementById('mp-status').textContent = 'Offline Modus';
+                return;
+            }
+
+            myRoomCode = generateShortCode();
+            peer = new Peer(ROOM_PREFIX + myRoomCode);
+
+            peer.on('open', (id) => {
+                document.getElementById('my-room-code').textContent = myRoomCode;
+                document.getElementById('mp-status').textContent = 'Online Klaar';
+                updateLobbyUI();
+
+                // Check of er een ?room=CODE in de URL staat (handig voor gedeelde GitHub Pages links)
+                const params = new URLSearchParams(window.location.search);
+                const autoRoom = params.get('room');
+                if (autoRoom && autoRoom.toUpperCase() !== myRoomCode) {
+                    document.getElementById('join-code-input').value = autoRoom.toUpperCase();
+                    connectToHost(autoRoom.toUpperCase());
+                }
+            });
+
+            peer.on('connection', (conn) => {
+                // Iemand joint onze kamer (wij zijn Host)
+                if (!isHost) {
+                    conn.close();
+                    return;
+                }
+                setupHostConnection(conn);
+            });
+
+            peer.on('error', (err) => {
+                document.getElementById('mp-status').textContent = 'Netwerk Fout';
+                showToast('Verbinding mislukt: controleer de kamercode');
+            });
+        }
+
+        function setupHostConnection(conn) {
+            conn.on('open', () => {
+                clientConns[conn.peer] = conn;
+                addOrUpdateRemoteBall(conn.peer, { x: 0, y: 2.2, z: 0, color: 0x4ade80 });
+                updateLobbyUI();
+                showToast('Nieuwe speler (bal) gejoind!');
+
+                // Stuur huidige wedstrijdinstellingen & status direct naar de nieuwe speler
+                conn.send({
+                    type: 'welcome',
+                    config: config,
+                    scoreBlue: scoreBlue,
+                    scoreOrange: scoreOrange,
+                    timeLeft: timeLeft,
+                    isMenuOpen: isMenuOpen
+                });
+            });
+
+            conn.on('data', (data) => {
+                handleNetworkData(conn.peer, data);
+            });
+
+            conn.on('close', () => {
+                delete clientConns[conn.peer];
+                removeRemoteBall(conn.peer);
+                updateLobbyUI();
+                showToast('Een speler heeft de kamer verlaten');
+            });
+        }
+
+        function connectToHost(targetCode) {
+            const cleanCode = targetCode.trim().toUpperCase();
+            if (!cleanCode || cleanCode === myRoomCode || !peer) return;
+
+            document.getElementById('mp-status').textContent = 'Verbinden...';
+            isHost = false;
+
+            // Sluit eventuele oude verbindingen
+            if (hostConn) hostConn.close();
+            Object.values(clientConns).forEach(c => c.close());
+            clientConns = {};
+            clearAllRemoteBalls();
+
+            hostConn = peer.connect(ROOM_PREFIX + cleanCode, { reliable: false });
+
+            hostConn.on('open', () => {
+                document.getElementById('mp-status').textContent = 'Gejoind: ' + cleanCode;
+                addOrUpdateRemoteBall(hostConn.peer, { x: 0, y: 2.2, z: 0, color: 0x38bdf8 });
+                updateLobbyUI();
+                showToast('Verbonden met kamer ' + cleanCode + '!');
+            });
+
+            hostConn.on('data', (data) => {
+                handleNetworkData(hostConn.peer, data);
+            });
+
+            hostConn.on('close', () => {
+                isHost = true;
+                hostConn = null;
+                clearAllRemoteBalls();
+                document.getElementById('mp-status').textContent = 'Host Verbroken';
+                updateLobbyUI();
+                showToast('Verbinding met host verbroken');
+            });
+        }
+
+        function handleNetworkData(senderId, data) {
+            if (!data || !data.type) return;
+
+            if (data.type === 'welcome') {
+                Object.assign(config, data.config);
+                scoreBlue = data.scoreBlue;
+                scoreOrange = data.scoreOrange;
+                timeLeft = data.timeLeft;
+                document.getElementById('score-blue').textContent = scoreBlue;
+                document.getElementById('score-orange').textContent = scoreOrange;
+                updateTimerUI();
+                spawnAICars();
+                if (!data.isMenuOpen) {
+                    isMenuOpen = false;
+                    document.getElementById('start-menu').classList.add('hidden');
+                }
+            } else if (data.type === 'start_match') {
+                Object.assign(config, data.config);
+                startNewMatch(true);
+            } else if (data.type === 'ball_state') {
+                // Update positie van andere speler
+                addOrUpdateRemoteBall(senderId, data);
+            } else if (data.type === 'world_state' && !isHost) {
+                // Client ontvangt de gesynchroniseerde wereld van de Host (AI auto's, scores, andere ballen)
+                if (data.balls) {
+                    const activeIds = new Set();
+                    Object.entries(data.balls).forEach(([pid, bData]) => {
+                        if (pid === peer.id) return; // Sla eigen bal over
+                        activeIds.add(pid);
+                        addOrUpdateRemoteBall(pid, bData);
+                    });
+                    // Verwijder ballen die niet meer in de lijst staan
+                    Object.keys(remoteBalls).forEach(pid => {
+                        if (!activeIds.has(pid)) removeRemoteBall(pid);
+                    });
+                    updateLobbyUI();
+                }
+                if (data.cars && data.cars.length === cars.length) {
+                    data.cars.forEach((cData, idx) => {
+                        cars[idx].pos.set(cData.x, 0, cData.z);
+                        cars[idx].yaw = cData.yaw;
+                        cars[idx].mesh.position.copy(cars[idx].pos);
+                        cars[idx].mesh.rotation.y = cData.yaw;
+                    });
+                }
+                if (data.scoreBlue !== scoreBlue || data.scoreOrange !== scoreOrange) {
+                    scoreBlue = data.scoreBlue;
+                    scoreOrange = data.scoreOrange;
+                    document.getElementById('score-blue').textContent = scoreBlue;
+                    document.getElementById('score-orange').textContent = scoreOrange;
+                }
+                timeLeft = data.timeLeft;
+                updateTimerUI();
+            } else if (data.type === 'goal_event' && !isHost) {
+                triggerGoal(data.team, true);
+            } else if (data.type === 'shockwave') {
+                spawnParticles(new THREE.Vector3(data.x, data.y, data.z), 0xa78bfa, 22, 1.3);
+            }
+        }
+
+        function addOrUpdateRemoteBall(pid, bData) {
+            let rb = remoteBalls[pid];
+            if (!rb) {
+                // Maak een nieuwe 3D bal voor deze online speler
+                const geo = new THREE.IcosahedronGeometry(ball.radius, 2);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    metalness: 0.65,
+                    roughness: 0.25,
+                    flatShading: true
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.castShadow = true;
+
+                const ringGeo = new THREE.TorusGeometry(ball.radius * 1.03, 0.14, 8, 32);
+                const ringMat = new THREE.MeshBasicMaterial({ color: bData.color || 0x4ade80 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                mesh.add(ring);
+
+                const light = new THREE.PointLight(bData.color || 0x4ade80, 1.4, 18);
+                mesh.add(light);
+
+                scene.add(mesh);
+                rb = {
+                    mesh,
+                    ring,
+                    light,
+                    targetPos: new THREE.Vector3(bData.x || 0, bData.y || 2.2, bData.z || 0),
+                    vel: new THREE.Vector3(bData.vx || 0, bData.vy || 0, bData.vz || 0),
+                    color: bData.color || 0x4ade80
+                };
+                mesh.position.copy(rb.targetPos);
+                remoteBalls[pid] = rb;
+            } else {
+                rb.targetPos.set(bData.x, bData.y, bData.z);
+                rb.vel.set(bData.vx || 0, bData.vy || 0, bData.vz || 0);
+                if (bData.color && rb.color !== bData.color) {
+                    rb.color = bData.color;
+                    rb.ring.material.color.setHex(bData.color);
+                    rb.light.color.setHex(bData.color);
+                }
+            }
+        }
+
+        function removeRemoteBall(pid) {
+            if (remoteBalls[pid]) {
+                scene.remove(remoteBalls[pid].mesh);
+                delete remoteBalls[pid];
+            }
+        }
+
+        function clearAllRemoteBalls() {
+            Object.keys(remoteBalls).forEach(pid => removeRemoteBall(pid));
+        }
+
+        function updateLobbyUI() {
+            const totalBalls = 1 + Object.keys(remoteBalls).length;
+            const listEl = document.getElementById('player-list');
+            let html = `<span>Ballen in lobby (${totalBalls}):</span>`;
+            html += `<span class="player-pill">Jij (${isHost ? 'Host' : 'Gast'})</span>`;
+            Object.keys(remoteBalls).forEach((_, idx) => {
+                html += `<span class="player-pill" style="border-color:#4ade80; color:#4ade80;">Speler #${idx + 2}</span>`;
+            });
+            listEl.innerHTML = html;
+
+            document.getElementById('online-count-badge').textContent = `${totalBalls} ${totalBalls === 1 ? 'BAL' : 'BALLEN'} ONLINE • INF JUMP`;
+        }
+
+        function broadcastNetwork(dt) {
+            if (!peer || !peer.open) return;
+            netSyncAccum += dt;
+            if (netSyncAccum < 0.033) return; // ~30 updates per seconde
+            netSyncAccum = 0;
+
+            const myState = {
+                type: 'ball_state',
+                x: ball.pos.x,
+                y: ball.pos.y,
+                z: ball.pos.z,
+                vx: ball.vel.x,
+                vy: ball.vel.y,
+                vz: ball.vel.z,
+                color: config.ballColor
+            };
+
+            if (!isHost && hostConn && hostConn.open) {
+                hostConn.send(myState);
+            } else if (isHost) {
+                const conns = Object.values(clientConns);
+                if (conns.length === 0) return;
+
+                // Verzamel alle ballen (Host + alle Clients)
+                const allBalls = {};
+                allBalls[peer.id] = myState;
+                Object.entries(remoteBalls).forEach(([pid, rb]) => {
+                    allBalls[pid] = {
+                        x: rb.mesh.position.x,
+                        y: rb.mesh.position.y,
+                        z: rb.mesh.position.z,
+                        vx: rb.vel.x,
+                        vy: rb.vel.y,
+                        vz: rb.vel.z,
+                        color: rb.color
+                    };
+                });
+
+                const worldPacket = {
+                    type: 'world_state',
+                    balls: allBalls,
+                    cars: cars.map(c => ({ x: c.pos.x, z: c.pos.z, yaw: c.yaw })),
+                    scoreBlue,
+                    scoreOrange,
+                    timeLeft
+                };
+
+                conns.forEach(c => {
+                    if (c.open) c.send(worldPacket);
+                });
+            }
+        }
+
+        // --- 3D ARENA & OBJECTEN ---
         function setupLights() {
             const ambient = new THREE.AmbientLight(0x64748b, 0.95);
             scene.add(ambient);
@@ -689,7 +1187,6 @@
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // Zijwanden
             const wallMat = new THREE.MeshPhysicalMaterial({
                 color: 0x38bdf8,
                 transparent: true,
@@ -707,7 +1204,6 @@
             rightWall.position.set(FIELD_W / 2 + 0.5, WALL_H / 2, 0);
             scene.add(rightWall);
 
-            // Neon randen
             const edgeGeo = new THREE.BoxGeometry(0.6, 0.8, FIELD_L);
             const edgeL = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
             edgeL.position.set(-FIELD_W / 2, 0.4, 0);
@@ -717,7 +1213,6 @@
             edgeR.position.set(FIELD_W / 2, 0.4, 0);
             scene.add(edgeR);
 
-            // Doelen
             createGoal(FIELD_L / 2, 0x38bdf8, 1);
             createGoal(-FIELD_L / 2, 0xfb923c, -1);
         }
@@ -777,7 +1272,6 @@
             ballLight = new THREE.PointLight(config.ballColor, 1.6, 20);
             ballMesh.add(ballLight);
 
-            // Visuele Schokgolf ring
             const swGeo = new THREE.RingGeometry(1, 2.5, 32);
             swGeo.rotateX(-Math.PI / 2);
             const swMat = new THREE.MeshBasicMaterial({
@@ -872,7 +1366,6 @@
                 const role = (i === 1) ? 'goalie' : 'striker';
                 const xOffset = (i - (count - 1) / 2) * 16;
 
-                // Blauw Team
                 cars.push({
                     team: 'blue', role,
                     startPos: new THREE.Vector3(xOffset, 0, role === 'goalie' ? 52 : 36),
@@ -884,7 +1377,6 @@
                     mesh: createCarMesh(i % 2 === 0 ? 0x0284c7 : 0x38bdf8)
                 });
 
-                // Oranje Team
                 cars.push({
                     team: 'orange', role,
                     startPos: new THREE.Vector3(-xOffset, 0, role === 'goalie' ? -52 : -36),
@@ -899,7 +1391,10 @@
         }
 
         function resetPositions() {
-            ball.pos.set(0, ball.radius, 0);
+            // Geef elke speler een iets verschoven startpositie als er meerdere ballen zijn
+            const offset = isHost ? -3 : 3;
+            const hasOthers = Object.keys(remoteBalls).length > 0;
+            ball.pos.set(hasOthers ? offset : 0, ball.radius, 0);
             ball.vel.set(0, 0, 0);
             ball.boost = 100;
             ball.onGround = true;
@@ -928,16 +1423,13 @@
             }
         }
 
-        // --- ACTIES VAN DE EXTRA KNOPPEN ---
-
-        // 1. ONEINDIG SPRINGEN (Kan op elk moment in de lucht of op de grond!)
+        // --- ACTIES VAN DE KNOPPEN ---
         function actionInfiniteJump() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = 22;
             spawnParticles(ball.pos, config.ballColor, 12, 0.8);
         }
 
-        // 2. DASH (Snelle uitwijk-boost in kijk- of beweegrichting)
         function actionDash() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             const dir = getMoveDirection();
@@ -949,14 +1441,12 @@
             spawnParticles(ball.pos, 0x34d399, 16, 1.1);
         }
 
-        // 3. SLAM (Keihard recht naar beneden storten vanuit de lucht)
         function actionSlam() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = -48;
             spawnParticles(ball.pos, 0xf87171, 14, 0.9);
         }
 
-        // 4. SCHOKGOLF (Blaast alle AI-auto's om je heen weg!)
         function actionShockwave() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.shockwaveTimer = 0.45;
@@ -965,6 +1455,12 @@
             shockwaveMesh.material.opacity = 0.9;
             spawnParticles(ball.pos, 0xa78bfa, 25, 1.3);
 
+            // Stuur schokgolf naar peers
+            const swData = { type: 'shockwave', x: ball.pos.x, y: ball.pos.y, z: ball.pos.z };
+            if (!isHost && hostConn && hostConn.open) hostConn.send(swData);
+            if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send(swData); });
+
+            // Duw AI auto's weg
             cars.forEach(car => {
                 const diff = car.pos.clone().sub(ball.pos);
                 diff.y = 0;
@@ -972,12 +1468,21 @@
                 if (dist < 28 && dist > 0.1) {
                     diff.normalize();
                     car.pos.addScaledVector(diff, 14);
-                    car.stunTimer = 1.2; // Auto is even duizelig
+                    car.stunTimer = 1.2;
+                }
+            });
+
+            // Duw andere spelers-ballen weg!
+            Object.values(remoteBalls).forEach(rb => {
+                const diff = rb.mesh.position.clone().sub(ball.pos);
+                const dist = diff.length();
+                if (dist < 25 && dist > 0.1) {
+                    diff.normalize();
+                    rb.targetPos.addScaledVector(diff, 8);
                 }
             });
         }
 
-        // 5. ZWAARTEKRACHT TOGGLE (Zweefmodus voor de bal)
         function actionToggleGravity() {
             ball.lowGravity = !ball.lowGravity;
             const btn = document.getElementById('btn-magnet');
@@ -985,19 +1490,17 @@
             spawnParticles(ball.pos, 0xf472b6, 12);
         }
 
-        // 6. SLOW-MO TOGGLE (Vertraagt de tijd voor matrix-ontwijkingen)
         function actionToggleSlowMo() {
             ball.slowMo = !ball.slowMo;
             const btn = document.getElementById('btn-slowmo');
             btn.style.boxShadow = ball.slowMo ? '0 0 15px #22d3ee' : 'none';
         }
 
-        // 7. CAMERA STAND WISSELEN
         function actionSwitchCamera() {
             camMode = (camMode + 1) % 3;
             if (camMode === 0) { camPitch = 0.35; }
-            if (camMode === 1) { camPitch = 1.15; } // Vogelperspectief
-            if (camMode === 2) { camPitch = 0.15; } // Lage actie-hoek
+            if (camMode === 1) { camPitch = 1.15; }
+            if (camMode === 2) { camPitch = 0.15; }
         }
 
         function getMoveDirection() {
@@ -1026,19 +1529,26 @@
 
         // --- UPDATE LOGICA ---
         function update(rawDt) {
+            // Interpoleer andere online ballen altijd soepel
+            Object.values(remoteBalls).forEach(rb => {
+                rb.mesh.position.lerp(rb.targetPos, 0.35);
+                rb.mesh.rotation.x += rb.vel.z * rawDt * 0.4;
+                rb.mesh.rotation.z -= rb.vel.x * rawDt * 0.4;
+            });
+
             if (isMenuOpen || isGameOver) {
-                // Laat camera rustig draaien rond de arena in het menu
                 if (isMenuOpen) {
                     camYaw += rawDt * 0.25;
                     updateCamera();
                 }
+                broadcastNetwork(rawDt);
                 return;
             }
 
             const dt = ball.slowMo ? rawDt * 0.45 : rawDt;
 
-            // Klok bijwerken (tenzij Eindeloos gekozen is)
-            if (!isGoalPause && config.matchTime < 9000) {
+            // Klok (Host beheert de tijd)
+            if (isHost && !isGoalPause && config.matchTime < 9000) {
                 timerAccum += rawDt;
                 if (timerAccum >= 1) {
                     timerAccum -= 1;
@@ -1082,7 +1592,7 @@
                 ball.boost = Math.min(100, ball.boost + 8 * dt);
             }
 
-            // Zwaartekracht (Normaal of Lage Zwaartekracht)
+            // Zwaartekracht & Weerstand
             const gravity = ball.lowGravity ? 16 : 48;
             ball.vel.y -= gravity * dt;
             ball.vel.x *= Math.pow(0.45, dt);
@@ -1090,9 +1600,23 @@
 
             ball.pos.addScaledVector(ball.vel, dt);
 
+            // Botsing: Jouw bal tegen andere online ballen!
+            Object.values(remoteBalls).forEach(rb => {
+                const otherPos = rb.mesh.position;
+                const diff = ball.pos.clone().sub(otherPos);
+                const dist = diff.length();
+                const minDist = ball.radius * 2;
+                if (dist < minDist && dist > 0.01) {
+                    const normal = diff.normalize();
+                    const overlap = minDist - dist;
+                    ball.pos.addScaledVector(normal, overlap * 0.6);
+                    ball.vel.addScaledVector(normal, 26);
+                    spawnParticles(ball.pos.clone().sub(normal.multiplyScalar(ball.radius)), 0xffffff, 8, 0.7);
+                }
+            });
+
             // Vloer botsing
             if (ball.pos.y <= ball.radius) {
-                // Slam impact effect bij harde landing!
                 if (ball.vel.y < -35) {
                     spawnParticles(ball.pos, 0xf87171, 22, 1.2);
                 }
@@ -1129,9 +1653,9 @@
 
             if (!isGoalPause) {
                 if (ball.pos.z > FIELD_L / 2 + 1.5 && inGoalMouth) {
-                    triggerGoal('orange');
+                    if (isHost) triggerGoal('orange');
                 } else if (ball.pos.z < -FIELD_L / 2 - 1.5 && inGoalMouth) {
-                    triggerGoal('blue');
+                    if (isHost) triggerGoal('blue');
                 } else if (!inGoalMouth) {
                     if (ball.pos.z > halfL) {
                         ball.pos.z = halfL;
@@ -1170,7 +1694,7 @@
                 }
             });
 
-            // 2. AI Auto's Updaten
+            // 2. AI Auto's Updaten (Host berekent AI-beweging; iedereen berekent eigen botsing met auto's)
             updateAICars(dt);
 
             // 3. Particles Updaten
@@ -1188,52 +1712,71 @@
 
             updateCamera();
             updateBoostUI();
+            broadcastNetwork(rawDt);
+        }
+
+        function getClosestBallPosition(carPos) {
+            let closest = ball.pos;
+            let minD = carPos.distanceToSquared(ball.pos);
+
+            Object.values(remoteBalls).forEach(rb => {
+                const p = rb.mesh.position;
+                const d = carPos.distanceToSquared(p);
+                if (d < minD) {
+                    minD = d;
+                    closest = p;
+                }
+            });
+            return closest;
         }
 
         function updateAICars(dt) {
             cars.forEach(car => {
-                if (car.stunTimer > 0) {
-                    car.stunTimer -= dt;
-                    car.mesh.rotation.y += 12 * dt; // Tollen door schokgolf!
-                    return;
-                }
-
-                let target = new THREE.Vector3();
-                const attackZ = car.team === 'blue' ? -FIELD_L / 2 : FIELD_L / 2;
-                const defendZ = car.team === 'blue' ? FIELD_L / 2 - 10 : -FIELD_L / 2 + 10;
-
-                if (car.role === 'striker') {
-                    const toGoal = new THREE.Vector3(0, 0, attackZ).sub(ball.pos).normalize();
-                    target.copy(ball.pos).addScaledVector(toGoal, -3.2);
-                } else {
-                    const distToOwnGoal = Math.abs(ball.pos.z - defendZ);
-                    if (distToOwnGoal < 42) {
-                        target.copy(ball.pos);
+                if (isHost) {
+                    if (car.stunTimer > 0) {
+                        car.stunTimer -= dt;
+                        car.mesh.rotation.y += 12 * dt;
                     } else {
-                        target.set(THREE.MathUtils.clamp(ball.pos.x * 0.5, -12, 12), 0, defendZ);
+                        // AI kiest de dichtstbijzijnde speler-bal op het veld!
+                        const targetBallPos = getClosestBallPosition(car.pos);
+                        let target = new THREE.Vector3();
+                        const attackZ = car.team === 'blue' ? -FIELD_L / 2 : FIELD_L / 2;
+                        const defendZ = car.team === 'blue' ? FIELD_L / 2 - 10 : -FIELD_L / 2 + 10;
+
+                        if (car.role === 'striker') {
+                            const toGoal = new THREE.Vector3(0, 0, attackZ).sub(targetBallPos).normalize();
+                            target.copy(targetBallPos).addScaledVector(toGoal, -3.2);
+                        } else {
+                            const distToOwnGoal = Math.abs(targetBallPos.z - defendZ);
+                            if (distToOwnGoal < 42) {
+                                target.copy(targetBallPos);
+                            } else {
+                                target.set(THREE.MathUtils.clamp(targetBallPos.x * 0.5, -12, 12), 0, defendZ);
+                            }
+                        }
+
+                        const dx = target.x - car.pos.x;
+                        const dz = target.z - car.pos.z;
+                        const desiredYaw = Math.atan2(dx, dz);
+
+                        let diff = desiredYaw - car.yaw;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        car.yaw += Math.sign(diff) * Math.min(Math.abs(diff), 3.6 * dt);
+
+                        const forward = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw));
+                        car.vel.copy(forward).multiplyScalar(car.speed);
+                        car.pos.addScaledVector(car.vel, dt);
+
+                        car.pos.x = THREE.MathUtils.clamp(car.pos.x, -FIELD_W / 2 + 3, FIELD_W / 2 - 3);
+                        car.pos.z = THREE.MathUtils.clamp(car.pos.z, -FIELD_L / 2 + 3, FIELD_L / 2 - 3);
+
+                        car.mesh.position.copy(car.pos);
+                        car.mesh.rotation.y = car.yaw;
                     }
                 }
 
-                const dx = target.x - car.pos.x;
-                const dz = target.z - car.pos.z;
-                const desiredYaw = Math.atan2(dx, dz);
-
-                let diff = desiredYaw - car.yaw;
-                while (diff > Math.PI) diff -= Math.PI * 2;
-                while (diff < -Math.PI) diff += Math.PI * 2;
-                car.yaw += Math.sign(diff) * Math.min(Math.abs(diff), 3.6 * dt);
-
-                const forward = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw));
-                car.vel.copy(forward).multiplyScalar(car.speed);
-                car.pos.addScaledVector(car.vel, dt);
-
-                car.pos.x = THREE.MathUtils.clamp(car.pos.x, -FIELD_W / 2 + 3, FIELD_W / 2 - 3);
-                car.pos.z = THREE.MathUtils.clamp(car.pos.z, -FIELD_L / 2 + 3, FIELD_L / 2 - 3);
-
-                car.mesh.position.copy(car.pos);
-                car.mesh.rotation.y = car.yaw;
-
-                // Botsing met de Bal
+                // Botsing met JOUW Bal (geldt voor zowel Host als Clients)
                 const carCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
                 const dist = ball.pos.distanceTo(carCenter);
                 const hitRadius = ball.radius + 2.8;
@@ -1243,8 +1786,9 @@
                     ball.pos.copy(carCenter).addScaledVector(normal, hitRadius + 0.1);
 
                     const kickPower = 48;
-                    ball.vel.x = normal.x * kickPower + car.vel.x * 0.75;
-                    ball.vel.z = normal.z * kickPower + car.vel.z * 0.75;
+                    const forward = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw)).multiplyScalar(car.speed);
+                    ball.vel.x = normal.x * kickPower + forward.x * 0.75;
+                    ball.vel.z = normal.z * kickPower + forward.z * 0.75;
                     ball.vel.y = Math.max(ball.vel.y, 16);
 
                     const teamColor = car.team === 'blue' ? 0x38bdf8 : 0xfb923c;
@@ -1269,8 +1813,16 @@
             camera.lookAt(ball.pos.x, ball.pos.y + 1.5, ball.pos.z);
         }
 
-        function triggerGoal(scoringTeam) {
+        function triggerGoal(scoringTeam, fromNetwork = false) {
+            if (isGoalPause) return;
             isGoalPause = true;
+
+            if (isHost && !fromNetwork) {
+                Object.values(clientConns).forEach(c => {
+                    if (c.open) c.send({ type: 'goal_event', team: scoringTeam });
+                });
+            }
+
             const banner = document.getElementById('banner');
             const title = document.getElementById('banner-title');
             const sub = document.getElementById('banner-sub');
@@ -1348,14 +1900,13 @@
             const b = Math.round(ball.boost);
             document.getElementById('boost-num').textContent = b;
             const circle = document.getElementById('boost-circle');
-            const circumference = 220;
+            const circumference = 208;
             circle.style.strokeDashoffset = circumference - (b / 100) * circumference;
             circle.style.stroke = b < 25 ? '#ef4444' : '#facc15';
         }
 
         // --- MENU LOGICA ---
         function setupMenuEvents() {
-            // Optie knoppen helper
             function bindOptionGroup(containerId, configKey) {
                 const container = document.getElementById(containerId);
                 const btns = container.querySelectorAll('.opt-btn');
@@ -1372,7 +1923,6 @@
             bindOptionGroup('opt-ai-speed', 'aiSpeed');
             bindOptionGroup('opt-time', 'matchTime');
 
-            // Bal kleur kiezen
             const skinBtns = document.querySelectorAll('.skin-btn');
             skinBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1384,10 +1934,25 @@
                 });
             });
 
-            // Start wedstrijd
-            document.getElementById('start-game-btn').addEventListener('click', startNewMatch);
+            // Kopieer kamercode & GitHub Pages deelbare link
+            document.getElementById('copy-code-btn').addEventListener('click', () => {
+                copyTextFallback(myRoomCode);
+            });
 
-            // Menu knop tijdens spel
+            document.getElementById('copy-link-btn').addEventListener('click', () => {
+                const url = new URL(window.location.href);
+                url.searchParams.set('room', myRoomCode);
+                copyTextFallback(url.toString());
+            });
+
+            // Join kamer knop
+            document.getElementById('join-btn').addEventListener('click', () => {
+                const code = document.getElementById('join-code-input').value;
+                connectToHost(code);
+            });
+
+            document.getElementById('start-game-btn').addEventListener('click', () => startNewMatch(false));
+
             document.getElementById('menu-toggle-btn').addEventListener('click', () => {
                 isMenuOpen = true;
                 document.getElementById('start-menu').classList.remove('hidden');
@@ -1399,10 +1964,10 @@
                 document.getElementById('start-menu').classList.remove('hidden');
             });
 
-            document.getElementById('restart-btn').addEventListener('click', startNewMatch);
+            document.getElementById('restart-btn').addEventListener('click', () => startNewMatch(false));
         }
 
-        function startNewMatch() {
+        function startNewMatch(fromNetwork = false) {
             scoreBlue = 0;
             scoreOrange = 0;
             timeLeft = config.matchTime;
@@ -1418,6 +1983,12 @@
             updateTimerUI();
             spawnAICars();
             resetPositions();
+
+            if (isHost && !fromNetwork) {
+                Object.values(clientConns).forEach(c => {
+                    if (c.open) c.send({ type: 'start_match', config: config });
+                });
+            }
         }
 
         // --- BESTURING & ACTIEKNOPPEN ---
@@ -1447,8 +2018,8 @@
                 renderer.setSize(window.innerWidth, window.innerHeight);
             });
 
-            // Toetsenbord sneltoetsen (Spatie = elke druk oneindig springen)
             window.addEventListener('keydown', e => {
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
                 if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
                     e.preventDefault();
                 }
@@ -1469,7 +2040,6 @@
                 keys[e.code] = false;
             });
 
-            // Alle 9 Schermknoppen koppelen
             bindActionButton('btn-jump', actionInfiniteJump);
             bindActionButton('btn-boost', () => { btnBoostActive = true; }, () => { btnBoostActive = false; });
             bindActionButton('btn-dash', actionDash);
@@ -1513,7 +2083,7 @@
             }, { passive: true });
             dom.addEventListener('touchend', () => isDragging = false);
 
-            // Virtuele Joystick (werkt voor zowel Touch als Muis)
+            // Virtuele Joystick
             const joyBase = document.getElementById('joy-base');
             const joyKnob = document.getElementById('joy-knob');
             let joyDragging = false;
@@ -1524,7 +2094,7 @@
                 const cy = rect.top + rect.height / 2;
                 let dx = clientX - cx;
                 let dy = clientY - cy;
-                const maxR = 32;
+                const maxR = 30;
                 const dist = Math.hypot(dx, dy);
                 if (dist > maxR) {
                     dx = (dx / dist) * maxR;
@@ -1574,5 +2144,3 @@
     </script>
 </body>
 </html>
-
-
