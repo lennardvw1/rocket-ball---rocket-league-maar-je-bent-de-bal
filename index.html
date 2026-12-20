@@ -1,4 +1,4 @@
-# Rocket League 3D: Online Multiplayer + Ready & Onzichtbaar
+# Rocket League 3D: Online Multiplayer (Compact)
 
 <!DOCTYPE html>
 <html lang="nl">
@@ -7,792 +7,110 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Rocket League 3D: Online Multiplayer</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        body {
-            background-color: #050811;
-            color: #ffffff;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
-        }
-        #game-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        /* START MENU OVERLAY */
-        #start-menu {
-            position: absolute;
-            inset: 0;
-            z-index: 50;
-            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(5, 8, 17, 0.97) 100%);
-            backdrop-filter: blur(10px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            text-align: center;
-            overflow-y: auto;
-            transition: opacity 0.35s ease;
-        }
-        #start-menu.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .menu-card {
-            background: rgba(30, 41, 59, 0.78);
-            border: 2px solid rgba(56, 189, 248, 0.4);
-            border-radius: 24px;
-            padding: 22px 26px;
-            max-width: 650px;
-            width: 100%;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
-        }
-        .menu-title {
-            font-size: clamp(1.7rem, 4.5vw, 2.6rem);
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            background: linear-gradient(90deg, #38bdf8, #ffffff, #fb923c);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 4px;
-        }
-        .menu-subtitle {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-        }
-
-        /* MULTIPLAYER BOX */
-        .mp-panel {
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 16px;
-            text-align: left;
-        }
-        .mp-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .mp-title {
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: #38bdf8;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .status-badges {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .mp-status {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #4ade80;
-            background: rgba(74, 222, 128, 0.12);
-            padding: 3px 8px;
-            border-radius: 6px;
-        }
-        .gamepad-badge {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #94a3b8;
-            background: rgba(148, 163, 184, 0.15);
-            padding: 3px 8px;
-            border-radius: 6px;
-        }
-        .gamepad-badge.connected {
-            color: #facc15;
-            background: rgba(250, 204, 21, 0.18);
-            border: 1px solid rgba(250, 204, 21, 0.4);
-        }
-        .gamepad-badge.blocked {
-            color: #f87171;
-            background: rgba(248, 113, 113, 0.18);
-            border: 1px solid rgba(248, 113, 113, 0.4);
-        }
-        .mp-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        @media (max-width: 540px) {
-            .mp-grid { grid-template-columns: 1fr; }
-        }
-        .mp-box {
-            background: #1e293b;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #334155;
-        }
-        .mp-box-label {
-            font-size: 0.7rem;
-            color: #94a3b8;
-            font-weight: 700;
-            text-transform: uppercase;
-            display: block;
-            margin-bottom: 6px;
-        }
-        .code-display {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-        .code-val {
-            flex: 1;
-            background: #0f172a;
-            border: 1px solid #475569;
-            color: #facc15;
-            font-family: monospace;
-            font-size: 1.05rem;
-            font-weight: 900;
-            padding: 6px 8px;
-            border-radius: 6px;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-        .join-input {
-            flex: 1;
-            width: 100%;
-            background: #0f172a;
-            border: 1px solid #475569;
-            color: #ffffff;
-            font-family: monospace;
-            font-size: 0.95rem;
-            font-weight: 700;
-            padding: 6px 8px;
-            border-radius: 6px;
-            text-transform: uppercase;
-            outline: none;
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        .join-input:focus {
-            border-color: #38bdf8;
-        }
-        .mini-btn {
-            background: #0284c7;
-            color: white;
-            border: none;
-            padding: 7px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .mini-btn:hover { background: #0369a1; }
-        .player-list {
-            margin-top: 10px;
-            font-size: 0.78rem;
-            color: #cbd5e1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            align-items: center;
-        }
-        .player-pill {
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .player-pill.ready {
-            background: rgba(74, 222, 128, 0.18);
-            border-color: #4ade80;
-            color: #4ade80;
-        }
-        .player-pill.not-ready {
-            background: rgba(251, 146, 60, 0.15);
-            border-color: #fb923c;
-            color: #fdba74;
-        }
-
-        /* SETTINGS GRID */
-        .settings-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-            text-align: left;
-        }
-        .setting-box {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 10px;
-            border-radius: 12px;
-        }
-        .setting-label {
-            display: block;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-        .option-row {
-            display: flex;
-            gap: 5px;
-        }
-        .opt-btn {
-            flex: 1;
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: #cbd5e1;
-            padding: 7px 4px;
-            border-radius: 8px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .opt-btn.selected {
-            background: #0284c7;
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
-        }
-        .skin-row {
-            display: flex;
-            gap: 8px;
-            justify-content: space-between;
-        }
-        .skin-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 3px solid transparent;
-            cursor: pointer;
-            transition: transform 0.15s;
-        }
-        .skin-btn.selected {
-            border-color: #ffffff;
-            transform: scale(1.15);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
-        }
-        .name-input {
-            width: 100%;
-            background: #1e293b;
-            border: 1px solid #475569;
-            color: #ffffff;
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            outline: none;
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        .name-input:focus { border-color: #38bdf8; }
-
-        /* LOBBY ACTION BUTTONS (READY + START) */
-        .lobby-actions {
-            display: flex;
-            gap: 10px;
-        }
-        .ready-btn {
-            flex: 1;
-            background: #1e293b;
-            border: 2px solid #fb923c;
-            color: #fdba74;
-            padding: 13px;
-            font-size: 1.05rem;
-            font-weight: 900;
-            border-radius: 14px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.15s;
-        }
-        .ready-btn.is-ready {
-            background: linear-gradient(135deg, #16a34a, #15803d);
-            border-color: #4ade80;
-            color: #ffffff;
-            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.45);
-        }
-        .play-btn {
-            flex: 1.4;
-            background: linear-gradient(135deg, #2563eb, #0284c7);
-            color: white;
-            border: none;
-            padding: 13px;
-            font-size: 1.05rem;
-            font-weight: 900;
-            border-radius: 14px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
-            transition: transform 0.1s, opacity 0.2s;
-        }
-        .play-btn:disabled {
-            background: #334155;
-            color: #94a3b8;
-            box-shadow: none;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-        .play-btn:not(:disabled):active { transform: scale(0.97); }
-
-        /* TOP HUD */
-        #hud {
-            position: absolute;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            background: rgba(15, 23, 42, 0.85);
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            padding: 6px 16px;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-            gap: 14px;
-        }
-        .team-score {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 60px;
-        }
-        .team-name {
-            font-size: 0.68rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .score-val {
-            font-size: 1.7rem;
-            font-weight: 900;
-            line-height: 1;
-        }
-        .blue-text { color: #38bdf8; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
-        .orange-text { color: #fb923c; text-shadow: 0 0 12px rgba(251, 146, 60, 0.6); }
-        
-        .center-info {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border-left: 1px solid rgba(255,255,255,0.1);
-            border-right: 1px solid rgba(255,255,255,0.1);
-            padding: 0 12px;
-        }
-        #timer {
-            font-size: 1.35rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-        #online-count-badge {
-            font-size: 0.65rem;
-            font-weight: 800;
-            color: #4ade80;
-            letter-spacing: 0.5px;
-        }
-        #menu-toggle-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: white;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        #menu-toggle-btn:hover { background: rgba(255, 255, 255, 0.2); }
-
-        /* BOOST METER */
-        #boost-wrapper {
-            position: absolute;
-            top: 12px;
-            right: 15px;
-            z-index: 10;
-            width: 74px;
-            height: 74px;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.88);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(6px);
-        }
-        #boost-ring {
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            width: 74px;
-            height: 74px;
-            transform: rotate(-90deg);
-        }
-        #boost-circle {
-            fill: none;
-            stroke: #facc15;
-            stroke-width: 5;
-            stroke-dasharray: 208;
-            stroke-dashoffset: 0;
-            transition: stroke-dashoffset 0.1s linear, stroke 0.2s;
-        }
-        #boost-num {
-            font-size: 1.3rem;
-            font-weight: 900;
-            color: #facc15;
-            line-height: 1;
-        }
-        #boost-lbl {
-            font-size: 0.52rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #cbd5e1;
-        }
-
-        /* IN-GAME CHATBOX (LINKSBOVEN) */
-        #chat-widget {
-            position: absolute;
-            top: 12px;
-            left: 14px;
-            z-index: 20;
-            width: 280px;
-            max-width: 44vw;
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 14px;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-        #chat-widget.collapsed #chat-body {
-            display: none;
-        }
-        .chat-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 10px;
-            background: rgba(30, 41, 59, 0.85);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #38bdf8;
-        }
-        .chat-toggle-btn {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #cbd5e1;
-            border-radius: 5px;
-            padding: 1px 6px;
-            font-size: 0.65rem;
-            cursor: pointer;
-        }
-        #chat-messages {
-            height: 115px;
-            overflow-y: auto;
-            padding: 8px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            font-size: 0.78rem;
-            line-height: 1.3;
-        }
-        #chat-messages::-webkit-scrollbar {
-            width: 4px;
-        }
-        #chat-messages::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.25);
-            border-radius: 4px;
-        }
-        .chat-msg {
-            word-break: break-word;
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        .chat-sender {
-            font-weight: 800;
-            margin-right: 4px;
-        }
-        .chat-sys {
-            color: #94a3b8;
-            font-style: italic;
-            font-size: 0.72rem;
-        }
-        .quick-chat-bar {
-            display: flex;
-            gap: 4px;
-            padding: 4px 6px;
-            background: rgba(15, 23, 42, 0.6);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            overflow-x: auto;
-        }
-        .qc-btn {
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: #e2e8f0;
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 3px 6px;
-            border-radius: 6px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .qc-btn:hover {
-            background: #0284c7;
-            border-color: #38bdf8;
-        }
-        .chat-input-row {
-            display: flex;
-            border-top: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        #chat-input {
-            flex: 1;
-            width: 100%;
-            background: rgba(15, 23, 42, 0.9);
-            border: none;
-            color: #ffffff;
-            padding: 7px 9px;
-            font-size: 0.78rem;
-            outline: none;
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        #chat-send-btn {
-            background: #0284c7;
-            color: #ffffff;
-            border: none;
-            padding: 0 10px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        #chat-send-btn:hover { background: #0369a1; }
-
-        /* UITGEBREID ACTIE KNOPPENPANEEL */
-        #action-dock {
-            position: absolute;
-            bottom: 14px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 15;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 8px 10px;
-            border-radius: 18px;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
-            max-width: 98vw;
-        }
-        .act-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-width: 64px;
-            height: 54px;
-            padding: 4px 6px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 0.68rem;
-            cursor: pointer;
-            touch-action: none;
-            transition: transform 0.08s, filter 0.1s, box-shadow 0.15s;
-        }
-        .act-btn:active, .act-btn.pressed {
-            transform: scale(0.92);
-            filter: brightness(1.3);
-        }
-        .act-key {
-            font-size: 0.54rem;
-            opacity: 0.85;
-            background: rgba(0,0,0,0.35);
-            padding: 1px 5px;
-            border-radius: 4px;
-            margin-top: 2px;
-        }
-
-        .btn-jump { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; }
-        .btn-boost { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fbbf24; }
-        .btn-dash { background: linear-gradient(135deg, #059669, #047857); border-color: #34d399; }
-        .btn-slam { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #f87171; }
-        .btn-shock { background: linear-gradient(135deg, #7c3aed, #5b21b6); border-color: #a78bfa; }
-        .btn-invis { background: linear-gradient(135deg, #6366f1, #4338ca); border-color: #a5b4fc; }
-        .btn-magnet { background: linear-gradient(135deg, #db2777, #9d174d); border-color: #f472b6; }
-        .btn-slowmo { background: linear-gradient(135deg, #0891b2, #155e75); border-color: #22d3ee; }
-        .btn-cam { background: linear-gradient(135deg, #475569, #334155); border-color: #94a3b8; }
-
-        /* LINKS: VIRTUELE JOYSTICK */
-        #left-controls {
-            position: absolute;
-            bottom: 85px;
-            left: 16px;
-            z-index: 14;
-        }
-        .joystick-base {
-            width: 100px;
-            height: 100px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            position: relative;
-            touch-action: none;
-        }
-        .joystick-knob {
-            width: 42px;
-            height: 42px;
-            background: rgba(56, 189, 248, 0.85);
-            border-radius: 50%;
-            position: absolute;
-            top: 27px;
-            left: 27px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-
-        /* TOAST MELDING */
-        #toast {
-            position: absolute;
-            top: 85px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 60;
-            background: rgba(15, 23, 42, 0.92);
-            border: 1px solid #38bdf8;
-            color: #ffffff;
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s;
-        }
-        #toast.show { opacity: 1; }
-
-        /* GOAL / END BANNER */
-        #banner {
-            position: absolute;
-            top: 42%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.9);
-            z-index: 25;
-            background: rgba(15, 23, 42, 0.94);
-            border: 2px solid #38bdf8;
-            padding: 24px 40px;
-            border-radius: 20px;
-            text-align: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-        }
-        #banner.active {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-            pointer-events: auto;
-        }
-        #banner-title {
-            font-size: 2.4rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-        }
-        #banner-sub {
-            font-size: 1rem;
-            color: #cbd5e1;
-            margin-bottom: 16px;
-        }
-        .banner-btns {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-        .b-btn {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            color: white;
-            border: none;
-            padding: 10px 22px;
-            font-size: 0.95rem;
-            font-weight: 800;
-            border-radius: 10px;
-            cursor: pointer;
-        }
+        *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+        body{background:#050811;color:#fff;font-family:'Segoe UI',Roboto,sans-serif;overflow:hidden;width:100vw;height:100vh}
+        #game-container{position:absolute;inset:0;z-index:1}
+        #start-menu{position:absolute;inset:0;z-index:50;background:radial-gradient(circle,rgba(15,23,42,.9) 0%,rgba(5,8,17,.98) 100%);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;transition:opacity .3s}
+        #start-menu.hidden{opacity:0;pointer-events:none}
+        .menu-card{background:rgba(30,41,59,.85);border:2px solid rgba(56,189,248,.4);border-radius:20px;padding:18px 22px;max-width:620px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.85)}
+        .menu-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;text-transform:uppercase;letter-spacing:2px;background:linear-gradient(90deg,#38bdf8,#fff,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+        .mp-panel{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:12px;margin-bottom:12px;text-align:left}
+        .mp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+        .mp-title{font-size:.82rem;font-weight:800;color:#38bdf8;text-transform:uppercase}
+        .status-badges{display:flex;gap:6px;flex-wrap:wrap}
+        .mp-status{font-size:.72rem;font-weight:700;color:#4ade80;background:rgba(74,222,128,.15);padding:3px 8px;border-radius:6px}
+        .gamepad-badge{font-size:.7rem;font-weight:700;color:#94a3b8;background:rgba(148,163,184,.15);padding:3px 8px;border-radius:6px}
+        .gamepad-badge.connected{color:#facc15;background:rgba(250,204,21,.2);border:1px solid rgba(250,204,21,.4)}
+        .gamepad-badge.blocked{color:#f87171;background:rgba(248,113,113,.2)}
+        .mp-grid,.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;text-align:left}
+        @media(max-width:520px){.mp-grid{grid-template-columns:1fr}}
+        .mp-box,.setting-box{background:#1e293b;padding:9px;border-radius:10px;border:1px solid #334155}
+        .mp-box-label,.setting-label{font-size:.68rem;color:#94a3b8;font-weight:700;text-transform:uppercase;display:block;margin-bottom:5px}
+        .code-display,.option-row,.lobby-actions{display:flex;gap:6px;align-items:center}
+        .code-val{flex:1;background:#0f172a;border:1px solid #475569;color:#facc15;font-family:monospace;font-size:1rem;font-weight:900;padding:5px;border-radius:6px;text-align:center}
+        .join-input,.name-input{flex:1;width:100%;background:#0f172a;border:1px solid #475569;color:#fff;font-size:.88rem;font-weight:700;padding:6px 8px;border-radius:6px;outline:none;user-select:text;-webkit-user-select:text}
+        .join-input{text-transform:uppercase;font-family:monospace}
+        .mini-btn,.opt-btn{background:#0284c7;color:#fff;border:none;padding:6px 9px;border-radius:6px;font-size:.74rem;font-weight:800;cursor:pointer}
+        .opt-btn{flex:1;background:#0f172a;border:1px solid #334155;color:#cbd5e1}
+        .opt-btn.selected{background:#0284c7;border-color:#38bdf8;color:#fff}
+        .player-list{margin-top:8px;font-size:.76rem;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+        .player-pill{padding:2px 8px;border-radius:12px;font-weight:700;border:1px solid #38bdf8;background:rgba(56,189,248,.15)}
+        .player-pill.ready{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,.18)}
+        .player-pill.not-ready{border-color:#fb923c;color:#fdba74;background:rgba(251,146,60,.15)}
+        .skin-row{display:flex;gap:6px}
+        .skin-btn{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+        .skin-btn.selected{border-color:#fff;transform:scale(1.15)}
+        .ready-btn,.play-btn{flex:1;padding:12px;font-size:1rem;font-weight:900;border-radius:12px;cursor:pointer;text-transform:uppercase;border:none}
+        .ready-btn{background:#1e293b;border:2px solid #fb923c;color:#fdba74}
+        .ready-btn.is-ready{background:#16a34a;border-color:#4ade80;color:#fff}
+        .play-btn{flex:1.4;background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff}
+        .play-btn:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+        #hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:5px 14px;gap:12px}
+        .team-score{display:flex;flex-direction:column;align-items:center;min-width:54px}
+        .team-name{font-size:.65rem;font-weight:800;text-transform:uppercase}
+        .score-val{font-size:1.5rem;font-weight:900;line-height:1}
+        .blue-text{color:#38bdf8}.orange-text{color:#fb923c}
+        .center-info{display:flex;flex-direction:column;align-items:center;border-left:1px solid rgba(255,255,255,.15);border-right:1px solid rgba(255,255,255,.15);padding:0 10px}
+        #timer{font-size:1.25rem;font-weight:800}
+        #online-count-badge{font-size:.62rem;font-weight:800;color:#4ade80}
+        #menu-toggle-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:5px 9px;border-radius:7px;font-size:.7rem;font-weight:800;cursor:pointer}
+        #boost-wrapper{position:absolute;top:10px;right:12px;z-index:10;width:68px;height:68px;border-radius:50%;background:rgba(15,23,42,.88);border:2px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center}
+        #boost-ring{position:absolute;inset:-2px;width:68px;height:68px;transform:rotate(-90deg)}
+        #boost-circle{fill:none;stroke:#facc15;stroke-width:5;stroke-dasharray:190;stroke-dashoffset:0}
+        #boost-num{font-size:1.2rem;font-weight:900;color:#facc15;line-height:1}
+        #boost-lbl{font-size:.5rem;font-weight:700;color:#cbd5e1}
+        #chat-widget{position:absolute;top:10px;left:12px;z-index:20;width:255px;max-width:42vw;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden}
+        #chat-widget.collapsed #chat-body{display:none}
+        .chat-header{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(30,41,59,.9);font-size:.68rem;font-weight:800;color:#38bdf8}
+        .chat-toggle-btn{background:none;border:1px solid rgba(255,255,255,.25);color:#cbd5e1;border-radius:4px;padding:1px 5px;font-size:.62rem;cursor:pointer}
+        #chat-messages{height:95px;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:4px;font-size:.74rem}
+        .chat-msg{word-break:break-word;user-select:text;-webkit-user-select:text}
+        .chat-sender{font-weight:800;margin-right:4px}
+        .chat-sys{color:#94a3b8;font-style:italic;font-size:.68rem}
+        .quick-chat-bar{display:flex;gap:3px;padding:3px 5px;background:rgba(15,23,42,.7);overflow-x:auto}
+        .qc-btn{background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:.62rem;font-weight:700;padding:2px 5px;border-radius:5px;cursor:pointer;white-space:nowrap}
+        .chat-input-row{display:flex;border-top:1px solid rgba(255,255,255,.12)}
+        #chat-input{flex:1;width:100%;background:rgba(15,23,42,.95);border:none;color:#fff;padding:6px 8px;font-size:.74rem;outline:none;user-select:text;-webkit-user-select:text}
+        #chat-send-btn{background:#0284c7;color:#fff;border:none;padding:0 8px;font-size:.68rem;font-weight:800;cursor:pointer}
+        #action-dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.18);padding:6px 8px;border-radius:16px;max-width:98vw}
+        .act-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;height:48px;padding:3px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:.64rem;cursor:pointer;touch-action:none}
+        .act-btn:active,.act-btn.pressed{transform:scale(.92);filter:brightness(1.3)}
+        .act-key{font-size:.5rem;opacity:.85;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:4px;margin-top:2px}
+        .btn-jump{background:#0284c7}.btn-boost{background:#d97706}.btn-dash{background:#059669}.btn-slam{background:#dc2626}.btn-shock{background:#7c3aed}.btn-invis{background:#4f46e5}.btn-magnet{background:#db2777}.btn-slowmo{background:#0891b2}.btn-cam{background:#475569}
+        #left-controls{position:absolute;bottom:76px;left:14px;z-index:14}
+        .joystick-base{width:92px;height:92px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:50%;position:relative;touch-action:none}
+        .joystick-knob{width:38px;height:38px;background:rgba(56,189,248,.85);border-radius:50%;position:absolute;top:25px;left:25px}
+        #toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(15,23,42,.92);border:1px solid #38bdf8;color:#fff;padding:6px 16px;border-radius:18px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s}
+        #toast.show{opacity:1}
+        #banner{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:25;background:rgba(15,23,42,.94);border:2px solid #38bdf8;padding:20px 34px;border-radius:18px;text-align:center;opacity:0;pointer-events:none;transition:all .25s}
+        #banner.active{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+        #banner-title{font-size:2.1rem;font-weight:900;text-transform:uppercase;margin-bottom:6px}
+        #banner-sub{font-size:.95rem;color:#cbd5e1;margin-bottom:14px}
+        .b-btn{background:#2563eb;color:#fff;border:none;padding:9px 18px;font-size:.9rem;font-weight:800;border-radius:9px;cursor:pointer;margin:0 4px}
     </style>
-    <!-- Three.js & PeerJS (100% compatibel met GitHub Pages static hosting) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 </head>
 <body>
-
     <div id="game-container"></div>
-    <div id="toast">Gekopieerd!</div>
+    <div id="toast"></div>
 
-    <!-- IN-GAME CHATBOX -->
     <div id="chat-widget">
-        <div class="chat-header">
-            <span>LIVE CHAT (ENTER)</span>
-            <button class="chat-toggle-btn" id="chat-toggle-btn">Verberg</button>
-        </div>
+        <div class="chat-header"><span>LIVE CHAT (ENTER)</span><button class="chat-toggle-btn" id="chat-toggle-btn">Verberg</button></div>
         <div id="chat-body">
-            <div id="chat-messages">
-                <div class="chat-msg chat-sys">Welkom! Zet jezelf op READY in de lobby om te starten.</div>
-            </div>
+            <div id="chat-messages"><div class="chat-msg chat-sys">Zet jezelf op READY in de lobby om te starten!</div></div>
             <div class="quick-chat-bar">
                 <button class="qc-btn" data-msg="Mooie redding!">Mooie redding!</button>
                 <button class="qc-btn" data-msg="Wat een schot!">Wat een schot!</button>
-                <button class="qc-btn" data-msg="Oeps!">Oeps!</button>
                 <button class="qc-btn" data-msg="GG!">GG!</button>
             </div>
-            <div class="chat-input-row">
-                <input type="text" id="chat-input" placeholder="Typ een bericht..." maxlength="80" autocomplete="off">
-                <button id="chat-send-btn">Stuur</button>
-            </div>
+            <div class="chat-input-row"><input type="text" id="chat-input" placeholder="Typ bericht..." maxlength="80" autocomplete="off"><button id="chat-send-btn">Stuur</button></div>
         </div>
     </div>
 
-    <!-- START MENU SCHERM -->
     <div id="start-menu">
         <div class="menu-card">
             <div class="menu-title">Rocket Ball 3D</div>
-            <div class="menu-subtitle">Online Multiplayer &bull; Iedereen Ready &bull; Onzichtbaarheid</div>
-
-            <!-- ONLINE MULTIPLAYER SECTIE -->
             <div class="mp-panel">
                 <div class="mp-header">
                     <span class="mp-title">Online Lobby & Controller</span>
@@ -803,67 +121,29 @@
                 </div>
                 <div class="mp-grid">
                     <div class="mp-box">
-                        <span class="mp-box-label">1. Jouw Kamer Code (Deel met vrienden)</span>
+                        <span class="mp-box-label">1. Jouw Kamer Code</span>
                         <div class="code-display">
                             <span class="code-val" id="my-room-code">------</span>
-                            <button class="mini-btn" id="copy-code-btn">Kopieer</button>
+                            <button class="mini-btn" id="copy-code-btn">Code</button>
                             <button class="mini-btn" id="copy-link-btn" style="background:#059669;">Link</button>
                         </div>
                     </div>
                     <div class="mp-box">
-                        <span class="mp-box-label">2. Join Vriend's Kamer</span>
+                        <span class="mp-box-label">2. Join Vriend</span>
                         <div class="code-display">
                             <input type="text" class="join-input" id="join-code-input" placeholder="CODE..." maxlength="10">
                             <button class="mini-btn" id="join-btn" style="background:#d97706;">Join</button>
                         </div>
                     </div>
                 </div>
-                <div class="player-list" id="player-list">
-                    <span>Spelers in lobby:</span>
-                </div>
+                <div class="player-list" id="player-list"></div>
             </div>
-            
-            <!-- INSTELLINGEN -->
+
             <div class="settings-grid">
-                <div class="setting-box">
-                    <span class="setting-label">AI Auto's per Team</span>
-                    <div class="option-row" id="opt-ai-count">
-                        <button class="opt-btn" data-val="1">1v1</button>
-                        <button class="opt-btn selected" data-val="2">2v2</button>
-                        <button class="opt-btn" data-val="3">3v3</button>
-                    </div>
-                </div>
-
-                <div class="setting-box">
-                    <span class="setting-label">AI Snelheid</span>
-                    <div class="option-row" id="opt-ai-speed">
-                        <button class="opt-btn" data-val="26">Rustig</button>
-                        <button class="opt-btn selected" data-val="35">Normaal</button>
-                        <button class="opt-btn" data-val="46">Chaos</button>
-                    </div>
-                </div>
-
-                <div class="setting-box">
-                    <span class="setting-label">Wedstrijd Tijd</span>
-                    <div class="option-row" id="opt-time">
-                        <button class="opt-btn" data-val="120">2 Min</button>
-                        <button class="opt-btn selected" data-val="180">3 Min</button>
-                        <button class="opt-btn" data-val="9999">Eindeloos</button>
-                    </div>
-                </div>
-
-                <div class="setting-box">
-                    <span class="setting-label">Jouw Naam & Bal Kleur</span>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <input type="text" class="name-input" id="player-name-input" value="Speler" maxlength="14" placeholder="Naam...">
-                        <div class="skin-row" id="opt-skin">
-                            <button class="skin-btn selected" data-color="0x38bdf8" style="background:#38bdf8;"></button>
-                            <button class="skin-btn" data-color="0x4ade80" style="background:#4ade80;"></button>
-                            <button class="skin-btn" data-color="0xfacc15" style="background:#facc15;"></button>
-                            <button class="skin-btn" data-color="0xf43f5e" style="background:#f43f5e;"></button>
-                        </div>
-                    </div>
-                </div>
+                <div class="setting-box"><span class="setting-label">AI Auto's</span><div class="option-row" id="opt-ai-count"><button class="opt-btn" data-val="1">1v1</button><button class="opt-btn selected" data-val="2">2v2</button><button class="opt-btn" data-val="3">3v3</button></div></div>
+                <div class="setting-box"><span class="setting-label">AI Snelheid</span><div class="option-row" id="opt-ai-speed"><button class="opt-btn" data-val="26">Rustig</button><button class="opt-btn selected" data-val="35">Normaal</button><button class="opt-btn" data-val="46">Chaos</button></div></div>
+                <div class="setting-box"><span class="setting-label">Tijd</span><div class="option-row" id="opt-time"><button class="opt-btn" data-val="120">2m</button><button class="opt-btn selected" data-val="180">3m</button><button class="opt-btn" data-val="9999">∞</button></div></div>
+                <div class="setting-box"><span class="setting-label">Naam & Kleur</span><div style="display:flex;gap:6px;align-items:center;"><input type="text" class="name-input" id="player-name-input" value="Speler" maxlength="14"><div class="skin-row" id="opt-skin"><button class="skin-btn selected" data-color="0x38bdf8" style="background:#38bdf8;"></button><button class="skin-btn" data-color="0x4ade80" style="background:#4ade80;"></button><button class="skin-btn" data-color="0xfacc15" style="background:#facc15;"></button><button class="skin-btn" data-color="0xf43f5e" style="background:#f43f5e;"></button></div></div></div>
             </div>
 
             <div class="lobby-actions">
@@ -873,404 +153,169 @@
         </div>
     </div>
 
-    <!-- TOP HUD -->
     <div id="hud">
-        <div class="team-score">
-            <span class="team-name blue-text">Blauw AI</span>
-            <span class="score-val blue-text" id="score-blue">0</span>
-        </div>
-        <div class="center-info">
-            <span id="timer">03:00</span>
-            <span id="online-count-badge">1 BAL ONLINE &bull; INF JUMP</span>
-        </div>
-        <div class="team-score">
-            <span class="team-name orange-text">Oranje AI</span>
-            <span class="score-val orange-text" id="score-orange">0</span>
-        </div>
+        <div class="team-score"><span class="team-name blue-text">Blauw AI</span><span class="score-val blue-text" id="score-blue">0</span></div>
+        <div class="center-info"><span id="timer">03:00</span><span id="online-count-badge">1 BAL ONLINE</span></div>
+        <div class="team-score"><span class="team-name orange-text">Oranje AI</span><span class="score-val orange-text" id="score-orange">0</span></div>
         <button id="menu-toggle-btn">MENU</button>
     </div>
 
-    <!-- BOOST METER -->
     <div id="boost-wrapper">
-        <svg id="boost-ring" viewBox="0 0 74 74">
-            <circle id="boost-circle" cx="37" cy="37" r="33"></circle>
-        </svg>
-        <span id="boost-num">100</span>
-        <span id="boost-lbl">BOOST</span>
+        <svg id="boost-ring" viewBox="0 0 68 68"><circle id="boost-circle" cx="34" cy="34" r="30"></circle></svg>
+        <span id="boost-num">100</span><span id="boost-lbl">BOOST</span>
     </div>
 
-    <!-- LINKS: VIRTUELE JOYSTICK -->
-    <div id="left-controls">
-        <div class="joystick-base" id="joy-base" title="Beweeg bal (of gebruik WASD / Controller Stick)">
-            <div class="joystick-knob" id="joy-knob"></div>
-        </div>
-    </div>
+    <div id="left-controls"><div class="joystick-base" id="joy-base"><div class="joystick-knob" id="joy-knob"></div></div></div>
 
-    <!-- ONDERAAN: UITGEBREID KNOPPENPANEEL -->
     <div id="action-dock">
-        <button class="act-btn btn-jump" id="btn-jump">
-            <span>INF SPRING</span>
-            <span class="act-key">SPATIE / A</span>
-        </button>
-        <button class="act-btn btn-boost" id="btn-boost">
-            <span>BOOST</span>
-            <span class="act-key">SHIFT / B</span>
-        </button>
-        <button class="act-btn btn-dash" id="btn-dash">
-            <span>DASH</span>
-            <span class="act-key">E / X</span>
-        </button>
-        <button class="act-btn btn-slam" id="btn-slam">
-            <span>SLAM</span>
-            <span class="act-key">Q / L1</span>
-        </button>
-        <button class="act-btn btn-shock" id="btn-shock">
-            <span>SCHOKGOLF</span>
-            <span class="act-key">F / R1</span>
-        </button>
-        <button class="act-btn btn-invis" id="btn-invis">
-            <span>ONZICHTBAAR</span>
-            <span class="act-key">H / D-LEFT</span>
-        </button>
-        <button class="act-btn btn-magnet" id="btn-magnet">
-            <span>ZWAARTEKRACHT</span>
-            <span class="act-key">G / D-UP</span>
-        </button>
-        <button class="act-btn btn-slowmo" id="btn-slowmo">
-            <span>SLOW-MO</span>
-            <span class="act-key">C / D-DOWN</span>
-        </button>
-        <button class="act-btn btn-cam" id="btn-cam">
-            <span>CAMERA</span>
-            <span class="act-key">V / Y</span>
-        </button>
-        <button class="act-btn btn-cam" id="btn-reset">
-            <span>RESET BAL</span>
-            <span class="act-key">R / SELECT</span>
-        </button>
+        <button class="act-btn btn-jump" id="btn-jump"><span>INF SPRING</span><span class="act-key">SPATIE / A</span></button>
+        <button class="act-btn btn-boost" id="btn-boost"><span>BOOST</span><span class="act-key">SHIFT / B</span></button>
+        <button class="act-btn btn-dash" id="btn-dash"><span>DASH</span><span class="act-key">E / X</span></button>
+        <button class="act-btn btn-slam" id="btn-slam"><span>SLAM</span><span class="act-key">Q / L1</span></button>
+        <button class="act-btn btn-shock" id="btn-shock"><span>SCHOKGOLF</span><span class="act-key">F / R1</span></button>
+        <button class="act-btn btn-invis" id="btn-invis"><span>ONZICHTBAAR</span><span class="act-key">H / D-LEFT</span></button>
+        <button class="act-btn btn-magnet" id="btn-magnet"><span>ZWAARTEKRACHT</span><span class="act-key">G / D-UP</span></button>
+        <button class="act-btn btn-slowmo" id="btn-slowmo"><span>SLOW-MO</span><span class="act-key">C / D-DOWN</span></button>
+        <button class="act-btn btn-cam" id="btn-cam"><span>CAMERA</span><span class="act-key">V / Y</span></button>
+        <button class="act-btn btn-cam" id="btn-reset"><span>RESET</span><span class="act-key">R / SEL</span></button>
     </div>
 
-    <!-- GOAL / END BANNER -->
     <div id="banner">
         <div id="banner-title">GOAL!</div>
-        <div id="banner-sub">Blauw AI heeft gescoord!</div>
-        <div class="banner-btns" id="end-btns" style="display:none;">
-            <button class="b-btn" id="restart-btn">Opnieuw Spelen</button>
-            <button class="b-btn" id="back-menu-btn" style="background:#475569;">Hoofdmenu</button>
-        </div>
+        <div id="banner-sub"></div>
+        <div id="end-btns" style="display:none;"><button class="b-btn" id="restart-btn">Opnieuw</button><button class="b-btn" id="back-menu-btn" style="background:#475569;">Menu</button></div>
     </div>
 
     <script>
-        // --- 3D ENGINE & GAME VARIABELEN ---
-        let scene, camera, renderer;
-        let ballMesh, ballRing, ballLight, shockwaveMesh;
-        let boostPads = [];
-        let cars = [];
-        let particles = [];
+        let scene, camera, renderer, ballMesh, ballRing, ballLight, shockwaveMesh;
+        let boostPads = [], cars = [], particles = [];
+        const config = { aiPerTeam: 2, aiSpeed: 35, matchTime: 180, ballColor: 0x38bdf8, playerName: 'Speler' };
+        const FIELD_W = 84, FIELD_L = 130, WALL_H = 34, GOAL_W = 24, GOAL_H = 11, GOAL_D = 12;
 
-        // Menu Instellingen
-        const config = {
-            aiPerTeam: 2,
-            aiSpeed: 35,
-            matchTime: 180,
-            ballColor: 0x38bdf8,
-            playerName: 'Speler'
-        };
-
-        // Arena Afmetingen
-        const FIELD_W = 84;
-        const FIELD_L = 130;
-        const WALL_H = 34;
-        const GOAL_W = 24;
-        const GOAL_H = 11;
-        const GOAL_D = 12;
-
-        // Lokale Speler (De Bal)
         const ball = {
             pos: new THREE.Vector3(0, 2.2, 0),
             vel: new THREE.Vector3(0, 0, 0),
-            radius: 2.2,
-            boost: 100,
-            onGround: true,
-            lowGravity: false,
-            slowMo: false,
-            invisible: false,
-            shockwaveTimer: 0
+            radius: 2.2, boost: 100,
+            lowGravity: false, slowMo: false, invisible: false, shockwaveTimer: 0
         };
 
-        // Online Multiplayer State (PeerJS P2P)
         const ROOM_PREFIX = 'RLBALL3D-';
-        let peer = null;
-        let myRoomCode = '';
-        let isHost = true;
-        let isLocalReady = false;
-        let hostConn = null;
-        let clientConns = {};
-        let remoteBalls = {};
-        let netSyncAccum = 0;
+        let peer = null, myRoomCode = '', isHost = true, isLocalReady = false;
+        let hostConn = null, clientConns = {}, remoteBalls = {}, netSyncAccum = 0;
 
-        // Camera Modes & Orbit
-        let camYaw = 0;
-        let camPitch = 0.35;
-        let camMode = 0;
-        let isDragging = false;
-        let prevMouse = { x: 0, y: 0 };
+        let camYaw = 0, camPitch = 0.35, camMode = 0, isDragging = false, prevMouse = { x: 0, y: 0 };
+        let isMenuOpen = true, scoreBlue = 0, scoreOrange = 0, timeLeft = 180;
+        let isGoalPause = false, isGameOver = false, lastTime = 0, timerAccum = 0;
 
-        // Wedstrijd Status
-        let isMenuOpen = true;
-        let scoreBlue = 0;
-        let scoreOrange = 0;
-        let timeLeft = 180;
-        let isGoalPause = false;
-        let isGameOver = false;
-        let lastTime = 0;
-        let timerAccum = 0;
-
-        // Input & Controller State
         const keys = {};
-        let joyInput = { x: 0, y: 0 };
-        let btnBoostActive = false;
+        let joyInput = { x: 0, y: 0 }, btnBoostActive = false;
+        const gpState = { connected: false, blocked: false, slot: null, moveX: 0, moveY: 0, boostHeld: false, prevBtns: {}, lastTxt: '' };
 
-        // HTML5 Gamepad API State
-        const gamepadState = {
-            connected: false,
-            blockedByIframe: false,
-            activeSlot: null,
-            moveX: 0,
-            moveY: 0,
-            boostHeld: false,
-            prevButtons: {},
-            lastDebugText: ''
-        };
-
-        // --- HELPER: TOAST ---
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2500);
+            setTimeout(() => t.classList.remove('show'), 2300);
         }
 
-        function copyTextFallback(text) {
+        function copyText(text) {
             const ta = document.createElement('textarea');
             ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
+            ta.style.cssText = 'position:fixed;opacity:0';
             document.body.appendChild(ta);
             ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Gekopieerd naar klembord!');
-            } catch (e) {
-                showToast('Code: ' + text);
-            }
+            try { document.execCommand('copy'); showToast('Gekopieerd!'); } catch (e) { showToast('Code: ' + text); }
             document.body.removeChild(ta);
         }
 
-        // --- CONTROLLER (GAMEPAD API) SYSTEEM ---
-        function triggerControllerRumble(durationMs = 140, weakMag = 0.4, strongMag = 0.6) {
-            if (!gamepadState.connected || gamepadState.blockedByIframe || gamepadState.activeSlot === null) return;
+        // --- CONTROLLER (GAMEPAD API) ---
+        function rumble(ms = 120, weak = 0.4, strong = 0.6) {
+            if (!gpState.connected || gpState.blocked || gpState.slot === null) return;
             try {
-                const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-                const gp = gamepads[gamepadState.activeSlot];
-                if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.playEffect === 'function') {
-                    gp.vibrationActuator.playEffect('dual-rumble', {
-                        startDelay: 0,
-                        duration: durationMs,
-                        weakMagnitude: weakMag,
-                        strongMagnitude: strongMag
-                    }).catch(() => {});
+                const gp = navigator.getGamepads()[gpState.slot];
+                if (gp && gp.vibrationActuator) {
+                    gp.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: weak, strongMagnitude: strong }).catch(() => {});
                 }
             } catch (e) {}
         }
 
-        function updateGamepadBadge(gp, inputLabel = '') {
+        function updateGpBadge(gp, label = '') {
             const badge = document.getElementById('gamepad-status');
-            if (!gp) {
-                badge.textContent = 'Druk controller-knop...';
-                badge.classList.remove('connected');
-                return;
-            }
-            const shortName = (gp.id || 'Controller').split('(')[0].trim().slice(0, 16);
-            const suffix = inputLabel ? ` [${inputLabel}]` : '';
-            const text = `Controller #${gp.index + 1}: ${shortName}${suffix}`;
-            if (gamepadState.lastDebugText !== text) {
-                gamepadState.lastDebugText = text;
-                badge.textContent = text;
-                badge.classList.remove('blocked');
+            if (!gp) { badge.textContent = 'Druk controller-knop...'; badge.classList.remove('connected'); return; }
+            const name = (gp.id || 'Controller').split('(')[0].trim().slice(0, 15);
+            const txt = `Pad #${gp.index + 1}: ${name}${label ? ' [' + label + ']' : ''}`;
+            if (gpState.lastTxt !== txt) {
+                gpState.lastTxt = txt;
+                badge.textContent = txt;
                 badge.classList.add('connected');
             }
         }
 
-        function setupGamepadEvents() {
-            window.addEventListener('gamepadconnected', (e) => {
-                gamepadState.connected = true;
-                if (gamepadState.activeSlot === null) {
-                    gamepadState.activeSlot = e.gamepad.index;
-                }
-                updateGamepadBadge(e.gamepad);
-                showToast('Controller gedetecteerd (Poort #' + (e.gamepad.index + 1) + ')');
-                triggerControllerRumble(160, 0.4, 0.4);
-            });
-
-            window.addEventListener('gamepaddisconnected', (e) => {
-                if (gamepadState.activeSlot === e.gamepad.index) {
-                    gamepadState.activeSlot = null;
-                    gamepadState.moveX = 0;
-                    gamepadState.moveY = 0;
-                    gamepadState.boostHeld = false;
-                }
-            });
-        }
-
-        function hasGamepadActivity(gp) {
+        function gpActive(gp) {
             if (!gp || !gp.connected) return false;
-            for (let b = 0; b < gp.buttons.length; b++) {
-                const btn = gp.buttons[b];
-                if (btn && (btn.pressed || btn.value > 0.35)) return true;
-            }
-            for (let a = 0; a < Math.min(gp.axes.length, 6); a++) {
-                if (Math.abs(gp.axes[a]) > 0.25 && Math.abs(gp.axes[a]) <= 1.05) return true;
-            }
+            for (let b = 0; b < gp.buttons.length; b++) if (gp.buttons[b]?.pressed || gp.buttons[b]?.value > 0.35) return true;
+            for (let a = 0; a < Math.min(gp.axes.length, 6); a++) if (Math.abs(gp.axes[a]) > 0.25 && Math.abs(gp.axes[a]) <= 1.05) return true;
             return false;
         }
 
         function pollGamepad(dt) {
-            if (gamepadState.blockedByIframe) return;
-            if (!navigator.getGamepads) {
-                const badge = document.getElementById('gamepad-status');
-                badge.textContent = 'Gamepad niet ondersteund';
-                gamepadState.blockedByIframe = true;
+            if (gpState.blocked || !navigator.getGamepads) return;
+            let gps;
+            try { gps = navigator.getGamepads(); } catch (e) {
+                gpState.blocked = true;
+                const b = document.getElementById('gamepad-status');
+                b.textContent = 'Geblokkeerd in Preview (werkt op GitHub Pages)';
+                b.classList.add('blocked');
                 return;
             }
 
-            let gamepads;
-            try {
-                gamepads = navigator.getGamepads();
-            } catch (err) {
-                gamepadState.blockedByIframe = true;
-                const badge = document.getElementById('gamepad-status');
-                badge.textContent = 'Geblokkeerd in Preview (werkt op GitHub Pages!)';
-                badge.classList.add('blocked');
-                return;
-            }
-
-            let activeGp = null;
-            let fallbackGp = null;
-
-            for (let i = 0; i < gamepads.length; i++) {
-                const candidate = gamepads[i];
-                if (candidate && candidate.connected) {
-                    if (!fallbackGp) fallbackGp = candidate;
-                    if (hasGamepadActivity(candidate)) {
-                        activeGp = candidate;
-                        if (gamepadState.activeSlot !== i) {
-                            gamepadState.activeSlot = i;
-                            gamepadState.prevButtons = {};
-                        }
+            let activeGp = null, fallback = null;
+            for (let i = 0; i < gps.length; i++) {
+                if (gps[i]?.connected) {
+                    if (!fallback) fallback = gps[i];
+                    if (gpActive(gps[i])) {
+                        activeGp = gps[i];
+                        if (gpState.slot !== i) { gpState.slot = i; gpState.prevBtns = {}; }
                         break;
                     }
                 }
             }
+            if (!activeGp) activeGp = (gpState.slot !== null && gps[gpState.slot]?.connected) ? gps[gpState.slot] : fallback;
+            if (!activeGp) { gpState.connected = false; gpState.moveX = 0; gpState.moveY = 0; gpState.boostHeld = false; updateGpBadge(null); return; }
 
-            if (!activeGp && gamepadState.activeSlot !== null && gamepads[gamepadState.activeSlot]?.connected) {
-                activeGp = gamepads[gamepadState.activeSlot];
-            } else if (!activeGp) {
-                activeGp = fallbackGp;
-                if (activeGp) gamepadState.activeSlot = activeGp.index;
-            }
-
-            if (!activeGp) {
-                gamepadState.connected = false;
-                gamepadState.moveX = 0;
-                gamepadState.moveY = 0;
-                gamepadState.boostHeld = false;
-                updateGamepadBadge(null);
-                return;
-            }
-
-            gamepadState.connected = true;
-
-            const deadzone = 0.16;
-            const applyDeadzone = (val) => (Math.abs(val) < deadzone ? 0 : val);
-
-            let lx = applyDeadzone(activeGp.axes[0] || 0);
-            let ly = applyDeadzone(activeGp.axes[1] || 0);
-
+            gpState.connected = true;
+            gpState.slot = activeGp.index;
+            const dz = v => Math.abs(v) < 0.16 ? 0 : v;
+            let lx = dz(activeGp.axes[0] || 0), ly = dz(activeGp.axes[1] || 0);
             if (activeGp.buttons[14]?.pressed) lx = -1;
             if (activeGp.buttons[15]?.pressed) lx = 1;
+            gpState.moveX = lx;
+            gpState.moveY = ly;
 
-            if (activeGp.axes.length > 9 && Math.abs(activeGp.axes[9]) <= 1.05) {
-                const hat = activeGp.axes[9];
-                if (Math.abs(hat - (-1.0)) < 0.15) ly = -1;
-                else if (Math.abs(hat - 0.14) < 0.15) ly = 1;
-                else if (Math.abs(hat - 0.71) < 0.15) lx = -1;
-                else if (Math.abs(hat - (-0.43)) < 0.15) lx = 1;
-            }
-
-            gamepadState.moveX = lx;
-            gamepadState.moveY = ly;
-
-            const rx = applyDeadzone(activeGp.axes[2] !== undefined ? activeGp.axes[2] : (activeGp.axes[4] || 0));
-            const ry = applyDeadzone(activeGp.axes[3] !== undefined ? activeGp.axes[3] : (activeGp.axes[5] || 0));
-            if (rx !== 0 || ry !== 0) {
+            const rx = dz(activeGp.axes[2] !== undefined ? activeGp.axes[2] : (activeGp.axes[4] || 0));
+            const ry = dz(activeGp.axes[3] !== undefined ? activeGp.axes[3] : (activeGp.axes[5] || 0));
+            if (rx || ry) {
                 camYaw -= rx * 2.8 * dt;
                 camPitch = THREE.MathUtils.clamp(camPitch + ry * 1.9 * dt, 0.08, 1.25);
             }
 
-            let pressedList = [];
-            for (let b = 0; b < activeGp.buttons.length; b++) {
-                if (activeGp.buttons[b] && (activeGp.buttons[b].pressed || activeGp.buttons[b].value > 0.45)) {
-                    pressedList.push('B' + b);
-                }
-            }
-            const debugStr = pressedList.length > 0
-                ? pressedList.join('+')
-                : (Math.abs(lx) > 0 || Math.abs(ly) > 0 ? 'Stick' : '');
-            updateGamepadBadge(activeGp, debugStr);
+            const down = i => !!(activeGp.buttons[i] && (activeGp.buttons[i].pressed || activeGp.buttons[i].value > 0.45));
+            const press = i => { const k = activeGp.index + '_' + i, d = down(i), w = !!gpState.prevBtns[k]; gpState.prevBtns[k] = d; return d && !w; };
 
-            const slotPrefix = activeGp.index + '_';
-            const isBtnDown = (idx) => !!(activeGp.buttons[idx] && (activeGp.buttons[idx].pressed || activeGp.buttons[idx].value > 0.45));
-            const isJustPressed = (idx) => {
-                const key = slotPrefix + idx;
-                const down = isBtnDown(idx);
-                const wasDown = !!gamepadState.prevButtons[key];
-                gamepadState.prevButtons[key] = down;
-                return down && !wasDown;
-            };
+            let pList = [];
+            for (let b = 0; b < activeGp.buttons.length; b++) if (down(b)) pList.push('B' + b);
+            updateGpBadge(activeGp, pList.length ? pList.join('+') : (lx || ly ? 'Stick' : ''));
 
-            const p0 = isJustPressed(0);   // A / Kruisje
-            const p1 = isJustPressed(1);   // B / Rondje
-            const p2 = isJustPressed(2);   // X / Vierkantje
-            const p3 = isJustPressed(3);   // Y / Driehoekje
-            const p4 = isJustPressed(4);   // L1 / LB
-            const p5 = isJustPressed(5);   // R1 / RB
-            const p6 = isJustPressed(6);   // L2 / LT
-            const p8 = isJustPressed(8);   // Select / Share
-            const p9 = isJustPressed(9);   // Start / Options
-            const p12 = isJustPressed(12); // D-pad Omhoog
-            const p13 = isJustPressed(13); // D-pad Omlaag
-            const p14 = isJustPressed(14); // D-pad Links
-
+            const p0 = press(0), p2 = press(2), p3 = press(3), p4 = press(4), p5 = press(5), p6 = press(6), p8 = press(8), p9 = press(9), p12 = press(12), p13 = press(13), p14 = press(14);
             if (isMenuOpen) {
-                if (p0 || p2 || p3) {
-                    toggleLocalReady();
-                }
-                if (p9 && isHost && areAllPlayersReady()) {
-                    startNewMatch(false);
-                }
+                if (p0 || p2 || p3) toggleLocalReady();
+                if (p9 && isHost && areAllPlayersReady()) startNewMatch(false);
                 return;
             }
-
-            if (isGameOver) {
-                if ((p0 || p9) && isHost) {
-                    startNewMatch(false);
-                }
-                return;
-            }
+            if (isGameOver) { if ((p0 || p9) && isHost) startNewMatch(false); return; }
 
             if (p0) actionInfiniteJump();
-            gamepadState.boostHeld = isBtnDown(1) || isBtnDown(7);
+            gpState.boostHeld = down(1) || down(7);
             if (p2) actionDash();
             if (p3) actionSwitchCamera();
             if (p4 || p6) actionSlam();
@@ -1279,159 +324,47 @@
             if (p12) actionToggleGravity();
             if (p13) actionToggleSlowMo();
             if (p8) resetPositions();
-            if (p9) {
-                openLobbyMenu();
-            }
+            if (p9) openLobbyMenu();
         }
 
-        // --- IN-GAME CHAT SYSTEEM ---
-        function colorHexToCss(hexNum) {
-            return '#' + (hexNum || 0x38bdf8).toString(16).padStart(6, '0');
-        }
-
-        function appendChatMessage(sender, text, colorHex, isSystem = false) {
+        // --- CHAT ---
+        function appendChat(sender, text, colorHex, sys = false) {
             const box = document.getElementById('chat-messages');
             const line = document.createElement('div');
-            line.className = isSystem ? 'chat-msg chat-sys' : 'chat-msg';
-
-            if (isSystem) {
-                line.textContent = text;
-            } else {
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'chat-sender';
-                nameSpan.style.color = colorHexToCss(colorHex);
-                nameSpan.textContent = sender + ':';
-
-                const msgSpan = document.createElement('span');
-                msgSpan.textContent = text;
-
-                line.appendChild(nameSpan);
-                line.appendChild(msgSpan);
+            line.className = sys ? 'chat-msg chat-sys' : 'chat-msg';
+            if (sys) { line.textContent = text; }
+            else {
+                const s = document.createElement('span');
+                s.className = 'chat-sender';
+                s.style.color = '#' + (colorHex || 0x38bdf8).toString(16).padStart(6, '0');
+                s.textContent = sender + ':';
+                line.append(s, document.createTextNode(text));
             }
-
             box.appendChild(line);
             box.scrollTop = box.scrollHeight;
-
-            while (box.children.length > 40) {
-                box.removeChild(box.firstChild);
-            }
+            while (box.children.length > 35) box.removeChild(box.firstChild);
         }
 
-        function sendChatMessage(rawText) {
-            const clean = rawText.trim();
-            if (!clean) return;
-
-            const nameInput = document.getElementById('player-name-input');
-            const senderName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : config.playerName;
-            config.playerName = senderName;
-
-            appendChatMessage(senderName, clean, config.ballColor, false);
-
-            const packet = {
-                type: 'chat_msg',
-                sender: senderName,
-                text: clean,
-                color: config.ballColor
-            };
-
-            if (!isHost && hostConn && hostConn.open) {
-                hostConn.send(packet);
-            } else if (isHost) {
-                Object.values(clientConns).forEach(c => {
-                    if (c.open) c.send(packet);
-                });
-            }
+        function sendChat(raw) {
+            const txt = raw.trim();
+            if (!txt) return;
+            config.playerName = document.getElementById('player-name-input').value.trim() || config.playerName;
+            appendChat(config.playerName, txt, config.ballColor, false);
+            const pkt = { type: 'chat_msg', sender: config.playerName, text: txt, color: config.ballColor };
+            if (!isHost && hostConn?.open) hostConn.send(pkt);
+            else if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send(pkt); });
         }
 
-        function setupChatEvents() {
-            const chatInput = document.getElementById('chat-input');
-            const sendBtn = document.getElementById('chat-send-btn');
-            const toggleBtn = document.getElementById('chat-toggle-btn');
-            const widget = document.getElementById('chat-widget');
-
-            sendBtn.addEventListener('click', () => {
-                sendChatMessage(chatInput.value);
-                chatInput.value = '';
-                chatInput.blur();
-            });
-
-            chatInput.addEventListener('keydown', (e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    sendChatMessage(chatInput.value);
-                    chatInput.value = '';
-                    chatInput.blur();
-                } else if (e.key === 'Escape') {
-                    chatInput.blur();
-                }
-            });
-
-            document.querySelectorAll('.qc-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    sendChatMessage(btn.dataset.msg);
-                });
-            });
-
-            toggleBtn.addEventListener('click', () => {
-                widget.classList.toggle('collapsed');
-                toggleBtn.textContent = widget.classList.contains('collapsed') ? 'Toon' : 'Verberg';
-            });
-        }
-
-        // --- INITIALISATIE ---
-        function init() {
-            const container = document.getElementById('game-container');
-
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x060b19);
-            scene.fog = new THREE.FogExp2(0x060b19, 0.004);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            setupLights();
-            buildArena();
-            createBall();
-            createBoostPads();
-            spawnAICars();
-            setupMenuEvents();
-            setupGameEvents();
-            setupGamepadEvents();
-            setupChatEvents();
-            initMultiplayer();
-            updateLobbyUI();
-
-            lastTime = performance.now();
-            animate(lastTime);
-        }
-
-        // --- READY SYSTEEM & LOBBY UI ---
+        // --- READY & MULTIPLAYER (VELOCITY-BASED) ---
         function areAllPlayersReady() {
-            if (!isLocalReady) return false;
-            const remotes = Object.values(remoteBalls);
-            for (let i = 0; i < remotes.length; i++) {
-                if (!remotes[i].ready) return false;
-            }
-            return true;
+            return isLocalReady && Object.values(remoteBalls).every(r => r.ready);
         }
 
         function toggleLocalReady() {
             isLocalReady = !isLocalReady;
-            const rBtn = document.getElementById('ready-toggle-btn');
-            if (isLocalReady) {
-                rBtn.textContent = 'READY!';
-                rBtn.classList.add('is-ready');
-            } else {
-                rBtn.textContent = 'Niet Ready';
-                rBtn.classList.remove('is-ready');
-            }
+            const btn = document.getElementById('ready-toggle-btn');
+            btn.textContent = isLocalReady ? 'READY!' : 'Niet Ready';
+            btn.classList.toggle('is-ready', isLocalReady);
             updateLobbyUI();
             sendImmediateState();
         }
@@ -1439,700 +372,407 @@
         function openLobbyMenu() {
             isMenuOpen = true;
             isLocalReady = false;
-            const rBtn = document.getElementById('ready-toggle-btn');
-            rBtn.textContent = 'Niet Ready';
-            rBtn.classList.remove('is-ready');
+            const btn = document.getElementById('ready-toggle-btn');
+            btn.textContent = 'Niet Ready';
+            btn.classList.remove('is-ready');
             document.getElementById('start-menu').classList.remove('hidden');
             updateLobbyUI();
             sendImmediateState();
         }
 
-        // --- ONLINE MULTIPLAYER (PEERJS P2P VOOR GITHUB PAGES) ---
-        function generateShortCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let res = '';
-            for (let i = 0; i < 6; i++) {
-                res += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return res;
-        }
-
         function initMultiplayer() {
-            if (typeof Peer === 'undefined') {
-                document.getElementById('mp-status').textContent = 'Offline Modus';
-                return;
-            }
-
-            myRoomCode = generateShortCode();
+            if (typeof Peer === 'undefined') { document.getElementById('mp-status').textContent = 'Offline'; return; }
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            for (let i = 0; i < 6; i++) myRoomCode += chars[Math.floor(Math.random() * chars.length)];
             peer = new Peer(ROOM_PREFIX + myRoomCode);
 
-            peer.on('open', (id) => {
+            peer.on('open', () => {
                 document.getElementById('my-room-code').textContent = myRoomCode;
                 document.getElementById('mp-status').textContent = 'Online Klaar';
                 updateLobbyUI();
-
-                const params = new URLSearchParams(window.location.search);
-                const autoRoom = params.get('room');
+                const autoRoom = new URLSearchParams(window.location.search).get('room');
                 if (autoRoom && autoRoom.toUpperCase() !== myRoomCode) {
                     document.getElementById('join-code-input').value = autoRoom.toUpperCase();
                     connectToHost(autoRoom.toUpperCase());
                 }
             });
 
-            peer.on('connection', (conn) => {
-                if (!isHost) {
-                    conn.close();
-                    return;
-                }
-                setupHostConnection(conn);
-            });
-
-            peer.on('error', () => {
-                document.getElementById('mp-status').textContent = 'Netwerk Fout';
-                showToast('Verbinding mislukt: controleer de kamercode');
-            });
-        }
-
-        function setupHostConnection(conn) {
-            conn.on('open', () => {
-                clientConns[conn.peer] = conn;
-                addOrUpdateRemoteBall(conn.peer, { x: 0, y: 2.2, z: 0, color: 0x4ade80, ready: false, invis: false });
-                updateLobbyUI();
-                showToast('Nieuwe speler (bal) gejoind!');
-                appendChatMessage('', 'Een nieuwe speler is de kamer binnengekomen.', 0, true);
-
-                conn.send({
-                    type: 'welcome',
-                    config: config,
-                    scoreBlue: scoreBlue,
-                    scoreOrange: scoreOrange,
-                    timeLeft: timeLeft,
-                    isMenuOpen: isMenuOpen
+            peer.on('connection', conn => {
+                if (!isHost) { conn.close(); return; }
+                conn.on('open', () => {
+                    clientConns[conn.peer] = conn;
+                    upsertRemoteBall(conn.peer, { x: 0, y: 2.2, z: 0, color: 0x4ade80, ready: false, invis: false });
+                    updateLobbyUI();
+                    appendChat('', 'Nieuwe speler gejoind!', 0, true);
+                    conn.send({ type: 'welcome', config, scoreBlue, scoreOrange, timeLeft, isMenuOpen });
+                });
+                conn.on('data', d => handleNetData(conn.peer, d));
+                conn.on('close', () => {
+                    delete clientConns[conn.peer];
+                    if (remoteBalls[conn.peer]) { scene.remove(remoteBalls[conn.peer].mesh); delete remoteBalls[conn.peer]; }
+                    updateLobbyUI();
+                    appendChat('', 'Speler heeft de kamer verlaten.', 0, true);
                 });
             });
-
-            conn.on('data', (data) => {
-                handleNetworkData(conn.peer, data);
-            });
-
-            conn.on('close', () => {
-                delete clientConns[conn.peer];
-                removeRemoteBall(conn.peer);
-                updateLobbyUI();
-                showToast('Een speler heeft de kamer verlaten');
-                appendChatMessage('', 'Een speler heeft de kamer verlaten.', 0, true);
-            });
+            peer.on('error', () => { document.getElementById('mp-status').textContent = 'Fout'; showToast('Verbinding mislukt'); });
         }
 
-        function connectToHost(targetCode) {
-            const cleanCode = targetCode.trim().toUpperCase();
-            if (!cleanCode || cleanCode === myRoomCode || !peer) return;
-
+        function connectToHost(code) {
+            const clean = code.trim().toUpperCase();
+            if (!clean || clean === myRoomCode || !peer) return;
             document.getElementById('mp-status').textContent = 'Verbinden...';
             isHost = false;
             isLocalReady = false;
-            const rBtn = document.getElementById('ready-toggle-btn');
-            rBtn.textContent = 'Niet Ready';
-            rBtn.classList.remove('is-ready');
-
+            document.getElementById('ready-toggle-btn').textContent = 'Niet Ready';
+            document.getElementById('ready-toggle-btn').classList.remove('is-ready');
             if (hostConn) hostConn.close();
             Object.values(clientConns).forEach(c => c.close());
             clientConns = {};
-            clearAllRemoteBalls();
+            Object.keys(remoteBalls).forEach(k => { scene.remove(remoteBalls[k].mesh); delete remoteBalls[k]; });
 
-            hostConn = peer.connect(ROOM_PREFIX + cleanCode, { reliable: false });
-
+            hostConn = peer.connect(ROOM_PREFIX + clean, { reliable: false });
             hostConn.on('open', () => {
-                document.getElementById('mp-status').textContent = 'Gejoind: ' + cleanCode;
-                addOrUpdateRemoteBall(hostConn.peer, { x: 0, y: 2.2, z: 0, color: 0x38bdf8, ready: false, invis: false });
+                document.getElementById('mp-status').textContent = 'Gejoind: ' + clean;
+                upsertRemoteBall(hostConn.peer, { x: 0, y: 2.2, z: 0, color: 0x38bdf8, ready: false, invis: false });
                 updateLobbyUI();
-                showToast('Verbonden met kamer ' + cleanCode + '!');
-                appendChatMessage('', 'Verbonden met kamer ' + cleanCode + '!', 0, true);
                 sendImmediateState();
             });
-
-            hostConn.on('data', (data) => {
-                handleNetworkData(hostConn.peer, data);
-            });
-
+            hostConn.on('data', d => handleNetData(hostConn.peer, d));
             hostConn.on('close', () => {
-                isHost = true;
-                hostConn = null;
-                clearAllRemoteBalls();
+                isHost = true; hostConn = null;
+                Object.keys(remoteBalls).forEach(k => { scene.remove(remoteBalls[k].mesh); delete remoteBalls[k]; });
                 document.getElementById('mp-status').textContent = 'Host Verbroken';
                 updateLobbyUI();
-                showToast('Verbinding met host verbroken');
             });
         }
 
-        function handleNetworkData(senderId, data) {
-            if (!data || !data.type) return;
-
-            if (data.type === 'welcome') {
-                Object.assign(config, data.config);
-                scoreBlue = data.scoreBlue;
-                scoreOrange = data.scoreOrange;
-                timeLeft = data.timeLeft;
+        function handleNetData(senderId, d) {
+            if (!d?.type) return;
+            if (d.type === 'welcome') {
+                Object.assign(config, d.config);
+                scoreBlue = d.scoreBlue; scoreOrange = d.scoreOrange; timeLeft = d.timeLeft;
                 document.getElementById('score-blue').textContent = scoreBlue;
                 document.getElementById('score-orange').textContent = scoreOrange;
-                updateTimerUI();
-                spawnAICars();
-                if (!data.isMenuOpen) {
-                    isMenuOpen = false;
-                    document.getElementById('start-menu').classList.add('hidden');
-                }
-            } else if (data.type === 'start_match') {
-                Object.assign(config, data.config);
+                updateTimerUI(); spawnAICars();
+                if (!d.isMenuOpen) { isMenuOpen = false; document.getElementById('start-menu').classList.add('hidden'); }
+            } else if (d.type === 'start_match') {
+                Object.assign(config, d.config);
                 startNewMatch(true);
-            } else if (data.type === 'ball_state') {
-                const prevReady = remoteBalls[senderId]?.ready;
-                addOrUpdateRemoteBall(senderId, data);
-                if (prevReady !== !!data.ready) {
-                    updateLobbyUI();
-                }
-            } else if (data.type === 'chat_msg') {
-                appendChatMessage(data.sender || 'Speler', data.text, data.color, false);
-                if (isHost) {
-                    Object.entries(clientConns).forEach(([pid, c]) => {
-                        if (pid !== senderId && c.open) {
-                            c.send(data);
-                        }
-                    });
-                }
-            } else if (data.type === 'world_state' && !isHost) {
-                if (data.balls) {
-                    const activeIds = new Set();
-                    Object.entries(data.balls).forEach(([pid, bData]) => {
+            } else if (d.type === 'ball_state') {
+                const prevR = remoteBalls[senderId]?.ready;
+                upsertRemoteBall(senderId, d);
+                if (prevR !== !!d.ready) updateLobbyUI();
+            } else if (d.type === 'chat_msg') {
+                appendChat(d.sender || 'Speler', d.text, d.color, false);
+                if (isHost) Object.entries(clientConns).forEach(([pid, c]) => { if (pid !== senderId && c.open) c.send(d); });
+            } else if (d.type === 'world_state' && !isHost) {
+                if (d.balls) {
+                    const seen = new Set();
+                    Object.entries(d.balls).forEach(([pid, b]) => {
                         if (pid === peer.id) return;
-                        activeIds.add(pid);
-                        addOrUpdateRemoteBall(pid, bData);
+                        seen.add(pid);
+                        upsertRemoteBall(pid, b);
                     });
-                    Object.keys(remoteBalls).forEach(pid => {
-                        if (!activeIds.has(pid)) removeRemoteBall(pid);
-                    });
+                    Object.keys(remoteBalls).forEach(pid => { if (!seen.has(pid)) { scene.remove(remoteBalls[pid].mesh); delete remoteBalls[pid]; } });
                     updateLobbyUI();
                 }
-                if (data.cars && data.cars.length === cars.length) {
-                    data.cars.forEach((cData, idx) => {
-                        cars[idx].pos.set(cData.x, 0, cData.z);
-                        cars[idx].yaw = cData.yaw;
-                        cars[idx].mesh.position.copy(cars[idx].pos);
-                        cars[idx].mesh.rotation.y = cData.yaw;
+                if (d.cars && d.cars.length === cars.length) {
+                    const now = performance.now();
+                    d.cars.forEach((cd, idx) => {
+                        cars[idx].netPos.set(cd.x, 0, cd.z);
+                        cars[idx].vel.set(cd.vx || 0, 0, cd.vz || 0);
+                        cars[idx].yaw = cd.yaw;
+                        cars[idx].lastNetTime = now;
                     });
                 }
-                if (data.scoreBlue !== scoreBlue || data.scoreOrange !== scoreOrange) {
-                    scoreBlue = data.scoreBlue;
-                    scoreOrange = data.scoreOrange;
+                if (d.scoreBlue !== scoreBlue || d.scoreOrange !== scoreOrange) {
+                    scoreBlue = d.scoreBlue; scoreOrange = d.scoreOrange;
                     document.getElementById('score-blue').textContent = scoreBlue;
                     document.getElementById('score-orange').textContent = scoreOrange;
                 }
-                timeLeft = data.timeLeft;
-                updateTimerUI();
-            } else if (data.type === 'goal_event' && !isHost) {
-                triggerGoal(data.team, true);
-            } else if (data.type === 'shockwave') {
-                spawnParticles(new THREE.Vector3(data.x, data.y, data.z), 0xa78bfa, 22, 1.3);
+                timeLeft = d.timeLeft; updateTimerUI();
+            } else if (d.type === 'goal_event' && !isHost) {
+                triggerGoal(d.team, true);
+            } else if (d.type === 'shockwave') {
+                spawnParticles(new THREE.Vector3(d.x, d.y, d.z), 0xa78bfa, 20, 1.2);
             }
         }
 
-        function addOrUpdateRemoteBall(pid, bData) {
+        function upsertRemoteBall(pid, b) {
             let rb = remoteBalls[pid];
             if (!rb) {
-                const geo = new THREE.IcosahedronGeometry(ball.radius, 2);
-                const mat = new THREE.MeshStandardMaterial({
-                    color: 0xffffff,
-                    metalness: 0.65,
-                    roughness: 0.25,
-                    flatShading: true
-                });
-                const mesh = new THREE.Mesh(geo, mat);
+                const mesh = new THREE.Mesh(
+                    new THREE.IcosahedronGeometry(ball.radius, 2),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.65, roughness: 0.25, flatShading: true })
+                );
                 mesh.castShadow = true;
-
-                const ringGeo = new THREE.TorusGeometry(ball.radius * 1.03, 0.14, 8, 32);
-                const ringMat = new THREE.MeshBasicMaterial({ color: bData.color || 0x4ade80 });
-                const ring = new THREE.Mesh(ringGeo, ringMat);
-                mesh.add(ring);
-
-                const light = new THREE.PointLight(bData.color || 0x4ade80, 1.4, 18);
-                mesh.add(light);
-
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(ball.radius * 1.03, 0.14, 8, 28), new THREE.MeshBasicMaterial({ color: b.color || 0x4ade80 }));
+                const light = new THREE.PointLight(b.color || 0x4ade80, 1.4, 18);
+                mesh.add(ring, light);
                 scene.add(mesh);
                 rb = {
-                    mesh,
-                    ring,
-                    light,
-                    targetPos: new THREE.Vector3(bData.x || 0, bData.y || 2.2, bData.z || 0),
-                    vel: new THREE.Vector3(bData.vx || 0, bData.vy || 0, bData.vz || 0),
-                    lastUpdateTime: performance.now(),
-                    color: bData.color || 0x4ade80,
-                    name: bData.name || 'Speler',
-                    ready: !!bData.ready,
-                    invis: !!bData.invis
+                    mesh, ring, light,
+                    netPos: new THREE.Vector3(b.x || 0, b.y || 2.2, b.z || 0),
+                    vel: new THREE.Vector3(b.vx || 0, b.vy || 0, b.vz || 0),
+                    lastNetTime: performance.now(),
+                    color: b.color || 0x4ade80, name: b.name || 'Speler',
+                    ready: !!b.ready, invis: !!b.invis
                 };
-                mesh.position.copy(rb.targetPos);
+                mesh.position.copy(rb.netPos);
                 mesh.visible = !rb.invis;
                 remoteBalls[pid] = rb;
             } else {
-                rb.targetPos.set(bData.x, bData.y, bData.z);
-                rb.vel.set(bData.vx || 0, bData.vy || 0, bData.vz || 0);
-                rb.lastUpdateTime = performance.now();
-                if (bData.name) rb.name = bData.name;
-                if (bData.ready !== undefined) rb.ready = !!bData.ready;
-                if (bData.invis !== undefined) {
-                    rb.invis = !!bData.invis;
-                    rb.mesh.visible = !rb.invis;
-                }
-                if (bData.color && rb.color !== bData.color) {
-                    rb.color = bData.color;
-                    rb.ring.material.color.setHex(bData.color);
-                    rb.light.color.setHex(bData.color);
+                rb.netPos.set(b.x, b.y, b.z);
+                rb.vel.set(b.vx || 0, b.vy || 0, b.vz || 0);
+                rb.lastNetTime = performance.now();
+                if (b.name) rb.name = b.name;
+                if (b.ready !== undefined) rb.ready = !!b.ready;
+                if (b.invis !== undefined) { rb.invis = !!b.invis; rb.mesh.visible = !rb.invis; }
+                if (b.color && rb.color !== b.color) {
+                    rb.color = b.color;
+                    rb.ring.material.color.setHex(b.color);
+                    rb.light.color.setHex(b.color);
                 }
             }
-        }
-
-        function removeRemoteBall(pid) {
-            if (remoteBalls[pid]) {
-                scene.remove(remoteBalls[pid].mesh);
-                delete remoteBalls[pid];
-            }
-        }
-
-        function clearAllRemoteBalls() {
-            Object.keys(remoteBalls).forEach(pid => removeRemoteBall(pid));
         }
 
         function updateLobbyUI() {
             const remotes = Object.values(remoteBalls);
-            const totalBalls = 1 + remotes.length;
+            const total = 1 + remotes.length;
             const readyCount = (isLocalReady ? 1 : 0) + remotes.filter(r => r.ready).length;
-
-            const listEl = document.getElementById('player-list');
-            let html = `<span>Lobby (${readyCount}/${totalBalls} Ready):</span>`;
-
-            const localCls = isLocalReady ? 'ready' : 'not-ready';
-            const localStatus = isLocalReady ? 'READY' : 'Wacht';
-            html += `<span class="player-pill ${localCls}">${config.playerName} (${isHost ? 'Host' : 'Gast'}) &bull; ${localStatus}</span>`;
-
-            remotes.forEach((rb, idx) => {
-                const rCls = rb.ready ? 'ready' : 'not-ready';
-                const rStatus = rb.ready ? 'READY' : 'Wacht';
-                html += `<span class="player-pill ${rCls}">${rb.name || ('Speler #' + (idx + 2))} &bull; ${rStatus}</span>`;
+            let html = `<span>Lobby (${readyCount}/${total} Ready):</span>`;
+            html += `<span class="player-pill ${isLocalReady ? 'ready' : 'not-ready'}">${config.playerName} (${isHost ? 'Host' : 'Gast'}) • ${isLocalReady ? 'READY' : 'Wacht'}</span>`;
+            remotes.forEach((rb, i) => {
+                html += `<span class="player-pill ${rb.ready ? 'ready' : 'not-ready'}">${rb.name || ('Speler #' + (i + 2))} • ${rb.ready ? 'READY' : 'Wacht'}</span>`;
             });
-            listEl.innerHTML = html;
+            document.getElementById('player-list').innerHTML = html;
 
             const startBtn = document.getElementById('start-game-btn');
             const allReady = areAllPlayersReady();
-
-            if (!isHost) {
-                startBtn.disabled = true;
-                startBtn.textContent = allReady ? 'Host start de wedstrijd...' : `Wacht op spelers (${readyCount}/${totalBalls})`;
-            } else {
-                startBtn.disabled = !allReady;
-                startBtn.textContent = allReady ? 'Start Wedstrijd!' : `Wacht op Ready (${readyCount}/${totalBalls})`;
-            }
-
-            document.getElementById('online-count-badge').textContent = `${totalBalls} ${totalBalls === 1 ? 'BAL' : 'BALLEN'} ONLINE • INF JUMP`;
+            startBtn.disabled = !isHost || !allReady;
+            startBtn.textContent = !isHost
+                ? (allReady ? 'Host start zo...' : `Wacht op spelers (${readyCount}/${total})`)
+                : (allReady ? 'Start Wedstrijd!' : `Wacht op Ready (${readyCount}/${total})`);
+            document.getElementById('online-count-badge').textContent = `${total} ${total === 1 ? 'BAL' : 'BALLEN'} ONLINE`;
         }
 
-        function buildMyStatePacket() {
+        function buildMyPacket() {
             return {
                 type: 'ball_state',
-                x: ball.pos.x,
-                y: ball.pos.y,
-                z: ball.pos.z,
-                vx: ball.vel.x,
-                vy: ball.vel.y,
-                vz: ball.vel.z,
-                color: config.ballColor,
-                name: config.playerName,
-                ready: isLocalReady,
-                invis: ball.invisible
+                x: ball.pos.x, y: ball.pos.y, z: ball.pos.z,
+                vx: ball.vel.x, vy: ball.vel.y, vz: ball.vel.z,
+                color: config.ballColor, name: config.playerName,
+                ready: isLocalReady, invis: ball.invisible
             };
         }
 
         function sendImmediateState() {
-            if (!peer || !peer.open) return;
-            const myState = buildMyStatePacket();
-            if (!isHost && hostConn && hostConn.open) {
-                hostConn.send(myState);
-            } else if (isHost) {
-                broadcastWorldState(myState);
-            }
+            if (!peer?.open) return;
+            const pkt = buildMyPacket();
+            if (!isHost && hostConn?.open) hostConn.send(pkt);
+            else if (isHost) sendWorldState(pkt);
         }
 
-        function broadcastWorldState(myState) {
+        function sendWorldState(myState) {
             const conns = Object.values(clientConns);
-            if (conns.length === 0) return;
-
-            const allBalls = {};
-            allBalls[peer.id] = myState;
+            if (!conns.length) return;
+            const allBalls = { [peer.id]: myState };
             Object.entries(remoteBalls).forEach(([pid, rb]) => {
                 allBalls[pid] = {
-                    x: rb.targetPos.x,
-                    y: rb.targetPos.y,
-                    z: rb.targetPos.z,
-                    vx: rb.vel.x,
-                    vy: rb.vel.y,
-                    vz: rb.vel.z,
-                    color: rb.color,
-                    name: rb.name,
-                    ready: rb.ready,
-                    invis: rb.invis
+                    x: rb.netPos.x, y: rb.netPos.y, z: rb.netPos.z,
+                    vx: rb.vel.x, vy: rb.vel.y, vz: rb.vel.z,
+                    color: rb.color, name: rb.name, ready: rb.ready, invis: rb.invis
                 };
             });
-
-            const worldPacket = {
+            const world = {
                 type: 'world_state',
                 balls: allBalls,
-                cars: cars.map(c => ({ x: c.pos.x, z: c.pos.z, yaw: c.yaw })),
-                scoreBlue,
-                scoreOrange,
-                timeLeft
+                cars: cars.map(c => ({ x: c.pos.x, z: c.pos.z, vx: c.vel.x, vz: c.vel.z, yaw: c.yaw })),
+                scoreBlue, scoreOrange, timeLeft
             };
-
-            conns.forEach(c => {
-                if (c.open) c.send(worldPacket);
-            });
+            conns.forEach(c => { if (c.open) c.send(world); });
         }
 
         function broadcastNetwork(dt) {
-            if (!peer || !peer.open) return;
+            if (!peer?.open) return;
             netSyncAccum += dt;
-            // 30 updates per seconde (elke ~33ms) incl. velocity voor vloeiende beweging
             if (netSyncAccum < 0.033) return;
             netSyncAccum = 0;
-
-            const myState = buildMyStatePacket();
-
-            if (!isHost && hostConn && hostConn.open) {
-                hostConn.send(myState);
-            } else if (isHost) {
-                broadcastWorldState(myState);
-            }
+            const pkt = buildMyPacket();
+            if (!isHost && hostConn?.open) hostConn.send(pkt);
+            else if (isHost) sendWorldState(pkt);
         }
 
-        // --- 3D ARENA & OBJECTEN ---
-        function setupLights() {
-            const ambient = new THREE.AmbientLight(0x64748b, 0.95);
-            scene.add(ambient);
+        // --- 3D ARENA & ENTITIES ---
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x060b19);
+            scene.fog = new THREE.FogExp2(0x060b19, 0.004);
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
 
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
-            dirLight.position.set(30, 85, 40);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
-            const d = 75;
-            dirLight.shadow.camera.left = -d;
-            dirLight.shadow.camera.right = d;
-            dirLight.shadow.camera.top = d;
-            dirLight.shadow.camera.bottom = -d;
-            scene.add(dirLight);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            document.getElementById('game-container').appendChild(renderer.domElement);
 
-            const blueGoalLight = new THREE.PointLight(0x38bdf8, 2.5, 55);
-            blueGoalLight.position.set(0, 8, FIELD_L / 2 + 4);
-            scene.add(blueGoalLight);
+            scene.add(new THREE.AmbientLight(0x64748b, 0.95));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+            dir.position.set(30, 85, 40);
+            dir.castShadow = true;
+            scene.add(dir);
+            const bl = new THREE.PointLight(0x38bdf8, 2.5, 55); bl.position.set(0, 8, FIELD_L / 2 + 4); scene.add(bl);
+            const ol = new THREE.PointLight(0xfb923c, 2.5, 55); ol.position.set(0, 8, -FIELD_L / 2 - 4); scene.add(ol);
 
-            const orangeGoalLight = new THREE.PointLight(0xfb923c, 2.5, 55);
-            orangeGoalLight.position.set(0, 8, -FIELD_L / 2 - 4);
-            scene.add(orangeGoalLight);
+            buildArena();
+            createBall();
+            createBoostPads();
+            spawnAICars();
+            setupEvents();
+            initMultiplayer();
+            updateLobbyUI();
+
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
         }
 
         function buildArena() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#0f3d24';
-            ctx.fillRect(0, 0, 512, 512);
-            ctx.fillStyle = '#134e2e';
-            for (let i = 0; i < 8; i += 2) {
-                ctx.fillRect(0, i * 64, 512, 64);
-            }
-            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-            ctx.lineWidth = 6;
-            ctx.strokeRect(10, 10, 492, 492);
-            ctx.beginPath();
-            ctx.moveTo(0, 256);
-            ctx.lineTo(512, 256);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(256, 256, 65, 0, Math.PI * 2);
-            ctx.stroke();
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0f3d24'; ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = '#134e2e'; for (let i = 0; i < 8; i += 2) ctx.fillRect(0, i * 64, 512, 64);
+            ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, 492, 492);
+            ctx.beginPath(); ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
+            ctx.beginPath(); ctx.arc(256, 256, 65, 0, Math.PI * 2); ctx.stroke();
 
-            const fieldTex = new THREE.CanvasTexture(canvas);
-            const floorGeo = new THREE.PlaneGeometry(FIELD_W, FIELD_L);
-            const floorMat = new THREE.MeshStandardMaterial({ map: fieldTex, roughness: 0.8 });
-            const floor = new THREE.Mesh(floorGeo, floorMat);
-            floor.rotation.x = -Math.PI / 2;
-            floor.receiveShadow = true;
-            scene.add(floor);
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W, FIELD_L), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.8 }));
+            floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-            const wallMat = new THREE.MeshPhysicalMaterial({
-                color: 0x38bdf8,
-                transparent: true,
-                opacity: 0.14,
-                roughness: 0.1,
-                side: THREE.DoubleSide
-            });
-
-            const sideWallGeo = new THREE.BoxGeometry(1, WALL_H, FIELD_L);
-            const leftWall = new THREE.Mesh(sideWallGeo, wallMat);
-            leftWall.position.set(-FIELD_W / 2 - 0.5, WALL_H / 2, 0);
-            scene.add(leftWall);
-
-            const rightWall = new THREE.Mesh(sideWallGeo, wallMat);
-            rightWall.position.set(FIELD_W / 2 + 0.5, WALL_H / 2, 0);
-            scene.add(rightWall);
-
-            const edgeGeo = new THREE.BoxGeometry(0.6, 0.8, FIELD_L);
-            const edgeL = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-            edgeL.position.set(-FIELD_W / 2, 0.4, 0);
-            scene.add(edgeL);
-
-            const edgeR = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0xfb923c }));
-            edgeR.position.set(FIELD_W / 2, 0.4, 0);
-            scene.add(edgeR);
+            const wallMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide });
+            const wGeo = new THREE.BoxGeometry(1, WALL_H, FIELD_L);
+            const wl = new THREE.Mesh(wGeo, wallMat); wl.position.set(-FIELD_W / 2 - 0.5, WALL_H / 2, 0);
+            const wr = new THREE.Mesh(wGeo, wallMat); wr.position.set(FIELD_W / 2 + 0.5, WALL_H / 2, 0);
+            scene.add(wl, wr);
 
             createGoal(FIELD_L / 2, 0x38bdf8, 1);
             createGoal(-FIELD_L / 2, 0xfb923c, -1);
         }
 
-        function createGoal(zPos, colorHex, dir) {
-            const mat = new THREE.MeshStandardMaterial({
-                color: colorHex,
-                emissive: colorHex,
-                emissiveIntensity: 0.5,
-                roughness: 0.3
-            });
-            const netMat = new THREE.MeshBasicMaterial({
-                color: colorHex,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.35
-            });
-
-            const postGeo = new THREE.BoxGeometry(1.2, GOAL_H, 1.2);
-            const leftPost = new THREE.Mesh(postGeo, mat);
-            leftPost.position.set(-GOAL_W / 2, GOAL_H / 2, zPos);
-            scene.add(leftPost);
-
-            const rightPost = new THREE.Mesh(postGeo, mat);
-            rightPost.position.set(GOAL_W / 2, GOAL_H / 2, zPos);
-            scene.add(rightPost);
-
-            const crossbarGeo = new THREE.BoxGeometry(GOAL_W + 1.2, 1.2, 1.2);
-            const crossbar = new THREE.Mesh(crossbarGeo, mat);
-            crossbar.position.set(0, GOAL_H, zPos);
-            scene.add(crossbar);
-
-            const boxGeo = new THREE.BoxGeometry(GOAL_W, GOAL_H, GOAL_D);
-            const netMesh = new THREE.Mesh(boxGeo, netMat);
-            netMesh.position.set(0, GOAL_H / 2, zPos + dir * (GOAL_D / 2));
-            scene.add(netMesh);
+        function createGoal(z, col, dir) {
+            const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.5 });
+            const pGeo = new THREE.BoxGeometry(1.2, GOAL_H, 1.2);
+            const p1 = new THREE.Mesh(pGeo, mat); p1.position.set(-GOAL_W / 2, GOAL_H / 2, z);
+            const p2 = new THREE.Mesh(pGeo, mat); p2.position.set(GOAL_W / 2, GOAL_H / 2, z);
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(GOAL_W + 1.2, 1.2, 1.2), mat); bar.position.set(0, GOAL_H, z);
+            const net = new THREE.Mesh(new THREE.BoxGeometry(GOAL_W, GOAL_H, GOAL_D), new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.35 }));
+            net.position.set(0, GOAL_H / 2, z + dir * (GOAL_D / 2));
+            scene.add(p1, p2, bar, net);
         }
 
         function createBall() {
-            const geo = new THREE.IcosahedronGeometry(ball.radius, 2);
-            const mat = new THREE.MeshStandardMaterial({
-                color: 0xe2e8f0,
-                metalness: 0.65,
-                roughness: 0.25,
-                flatShading: true,
-                transparent: true,
-                opacity: 1.0
-            });
-            ballMesh = new THREE.Mesh(geo, mat);
+            ballMesh = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(ball.radius, 2),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.65, roughness: 0.25, flatShading: true, transparent: true, opacity: 1 })
+            );
             ballMesh.castShadow = true;
             ballMesh.position.copy(ball.pos);
+            ballRing = new THREE.Mesh(new THREE.TorusGeometry(ball.radius * 1.03, 0.14, 8, 28), new THREE.MeshBasicMaterial({ color: config.ballColor, transparent: true, opacity: 1 }));
+            ballLight = new THREE.PointLight(config.ballColor, 1.6, 20);
+            ballMesh.add(ballRing, ballLight);
             scene.add(ballMesh);
 
-            const ringGeo = new THREE.TorusGeometry(ball.radius * 1.03, 0.14, 8, 32);
-            const ringMat = new THREE.MeshBasicMaterial({
-                color: config.ballColor,
-                transparent: true,
-                opacity: 1.0
-            });
-            ballRing = new THREE.Mesh(ringGeo, ringMat);
-            ballMesh.add(ballRing);
-
-            ballLight = new THREE.PointLight(config.ballColor, 1.6, 20);
-            ballMesh.add(ballLight);
-
-            const swGeo = new THREE.RingGeometry(1, 2.5, 32);
-            swGeo.rotateX(-Math.PI / 2);
-            const swMat = new THREE.MeshBasicMaterial({
-                color: 0xa78bfa,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0
-            });
-            shockwaveMesh = new THREE.Mesh(swGeo, swMat);
+            const swGeo = new THREE.RingGeometry(1, 2.5, 28); swGeo.rotateX(-Math.PI / 2);
+            shockwaveMesh = new THREE.Mesh(swGeo, new THREE.MeshBasicMaterial({ color: 0xa78bfa, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
             scene.add(shockwaveMesh);
         }
 
         function createBoostPads() {
-            const positions = [
-                [-32, -45], [32, -45],
-                [-32, 0],   [32, 0],
-                [-32, 45],  [32, 45]
-            ];
-
-            const orbGeo = new THREE.OctahedronGeometry(1.3, 0);
-            const orbMat = new THREE.MeshStandardMaterial({
-                color: 0xfacc15,
-                emissive: 0xf59e0b,
-                emissiveIntensity: 0.8
-            });
-            const baseGeo = new THREE.CylinderGeometry(2, 2.3, 0.3, 16);
-            const baseMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-
-            positions.forEach(([x, z]) => {
-                const base = new THREE.Mesh(baseGeo, baseMat);
+            [[-32, -45], [32, -45], [-32, 0], [32, 0], [-32, 45], [32, 45]].forEach(([x, z]) => {
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.3, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0x334155 }));
                 base.position.set(x, 0.15, z);
-                scene.add(base);
-
-                const orb = new THREE.Mesh(orbGeo, orbMat);
+                const orb = new THREE.Mesh(new THREE.OctahedronGeometry(1.3, 0), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
                 orb.position.set(x, 1.8, z);
-                scene.add(orb);
-
-                boostPads.push({ x, z, mesh: orb, active: true, respawnTimer: 0 });
+                scene.add(base, orb);
+                boostPads.push({ x, z, mesh: orb, active: true, timer: 0 });
             });
         }
 
-        function createCarMesh(colorHex) {
-            const carGroup = new THREE.Group();
-
-            const bodyGeo = new THREE.BoxGeometry(3.4, 1.3, 5.6);
-            const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.4, roughness: 0.3 });
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            body.position.y = 1.0;
-            body.castShadow = true;
-            carGroup.add(body);
-
-            const cabinGeo = new THREE.BoxGeometry(2.6, 0.9, 2.8);
-            const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.1 });
-            const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-            cabin.position.set(0, 1.9, -0.3);
-            carGroup.add(cabin);
-
-            const spoilerGeo = new THREE.BoxGeometry(3.2, 0.2, 0.8);
-            const spoiler = new THREE.Mesh(spoilerGeo, bodyMat);
-            spoiler.position.set(0, 2.1, -2.5);
-            carGroup.add(spoiler);
-
-            const wheelGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.6, 16);
-            wheelGeo.rotateZ(Math.PI / 2);
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
-            [[-1.8, 0.75, 1.8], [1.8, 0.75, 1.8], [-1.8, 0.75, -1.8], [1.8, 0.75, -1.8]].forEach(([wx, wy, wz]) => {
-                const w = new THREE.Mesh(wheelGeo, wheelMat);
-                w.position.set(wx, wy, wz);
-                carGroup.add(w);
+        function createCarMesh(col) {
+            const g = new THREE.Group();
+            const bMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.3 });
+            const body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 5.6), bMat); body.position.y = 1; body.castShadow = true;
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 2.8), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.1 })); cab.position.set(0, 1.9, -0.3);
+            g.add(body, cab);
+            const wGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.6, 12); wGeo.rotateZ(Math.PI / 2);
+            const wMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+            [[-1.8, .75, 1.8], [1.8, .75, 1.8], [-1.8, .75, -1.8], [1.8, .75, -1.8]].forEach(([wx, wy, wz]) => {
+                const w = new THREE.Mesh(wGeo, wMat); w.position.set(wx, wy, wz); g.add(w);
             });
-
-            const lightGeo = new THREE.BoxGeometry(0.6, 0.3, 0.2);
-            const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            const hl1 = new THREE.Mesh(lightGeo, lightMat);
-            hl1.position.set(-1.1, 1.0, 2.82);
-            const hl2 = new THREE.Mesh(lightGeo, lightMat);
-            hl2.position.set(1.1, 1.0, 2.82);
-            carGroup.add(hl1, hl2);
-
-            scene.add(carGroup);
-            return carGroup;
+            scene.add(g);
+            return g;
         }
 
         function spawnAICars() {
             cars.forEach(c => scene.remove(c.mesh));
             cars = [];
-
-            const count = config.aiPerTeam;
-            const spd = config.aiSpeed;
-
-            for (let i = 0; i < count; i++) {
-                const role = (i === 1) ? 'goalie' : 'striker';
-                const xOffset = (i - (count - 1) / 2) * 16;
-
+            for (let i = 0; i < config.aiPerTeam; i++) {
+                const role = i === 1 ? 'goalie' : 'striker';
+                const xOff = (i - (config.aiPerTeam - 1) / 2) * 16;
                 cars.push({
-                    team: 'blue', role,
-                    startPos: new THREE.Vector3(xOffset, 0, role === 'goalie' ? 52 : 36),
-                    pos: new THREE.Vector3(xOffset, 0, role === 'goalie' ? 52 : 36),
-                    vel: new THREE.Vector3(),
-                    yaw: Math.PI,
-                    speed: role === 'goalie' ? spd * 0.9 : spd,
-                    stunTimer: 0,
-                    mesh: createCarMesh(i % 2 === 0 ? 0x0284c7 : 0x38bdf8)
+                    team: 'blue', role, startPos: new THREE.Vector3(xOff, 0, role === 'goalie' ? 52 : 36),
+                    pos: new THREE.Vector3(xOff, 0, role === 'goalie' ? 52 : 36), netPos: new THREE.Vector3(xOff, 0, role === 'goalie' ? 52 : 36),
+                    vel: new THREE.Vector3(), yaw: Math.PI, speed: role === 'goalie' ? config.aiSpeed * 0.9 : config.aiSpeed,
+                    stun: 0, lastNetTime: performance.now(), mesh: createCarMesh(i % 2 === 0 ? 0x0284c7 : 0x38bdf8)
                 });
-
                 cars.push({
-                    team: 'orange', role,
-                    startPos: new THREE.Vector3(-xOffset, 0, role === 'goalie' ? -52 : -36),
-                    pos: new THREE.Vector3(-xOffset, 0, role === 'goalie' ? -52 : -36),
-                    vel: new THREE.Vector3(),
-                    yaw: 0,
-                    speed: role === 'goalie' ? spd * 0.9 : spd,
-                    stunTimer: 0,
-                    mesh: createCarMesh(i % 2 === 0 ? 0xea580c : 0xfb923c)
+                    team: 'orange', role, startPos: new THREE.Vector3(-xOff, 0, role === 'goalie' ? -52 : -36),
+                    pos: new THREE.Vector3(-xOff, 0, role === 'goalie' ? -52 : -36), netPos: new THREE.Vector3(-xOff, 0, role === 'goalie' ? -52 : -36),
+                    vel: new THREE.Vector3(), yaw: 0, speed: role === 'goalie' ? config.aiSpeed * 0.9 : config.aiSpeed,
+                    stun: 0, lastNetTime: performance.now(), mesh: createCarMesh(i % 2 === 0 ? 0xea580c : 0xfb923c)
                 });
             }
         }
 
         function resetPositions() {
-            const offset = isHost ? -3 : 3;
             const hasOthers = Object.keys(remoteBalls).length > 0;
-            ball.pos.set(hasOthers ? offset : 0, ball.radius, 0);
+            ball.pos.set(hasOthers ? (isHost ? -3 : 3) : 0, ball.radius, 0);
             ball.vel.set(0, 0, 0);
             ball.boost = 100;
-            ball.onGround = true;
-
-            cars.forEach(c => {
-                c.pos.copy(c.startPos);
-                c.vel.set(0, 0, 0);
-                c.yaw = c.team === 'blue' ? Math.PI : 0;
-                c.stunTimer = 0;
-            });
+            cars.forEach(c => { c.pos.copy(c.startPos); c.netPos.copy(c.startPos); c.vel.set(0, 0, 0); c.yaw = c.team === 'blue' ? Math.PI : 0; c.stun = 0; });
         }
 
-        function spawnParticles(pos, colorHex, count = 15, speedMult = 1) {
-            const geo = new THREE.SphereGeometry(0.35, 6, 6);
-            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        function spawnParticles(pos, col, count = 12, spd = 1) {
+            const geo = new THREE.SphereGeometry(0.35, 5, 5), mat = new THREE.MeshBasicMaterial({ color: col });
             for (let i = 0; i < count; i++) {
-                const p = new THREE.Mesh(geo, mat);
-                p.position.copy(pos);
-                const vel = new THREE.Vector3(
-                    (Math.random() - 0.5) * 28 * speedMult,
-                    (Math.random() * 20 + 5) * speedMult,
-                    (Math.random() - 0.5) * 28 * speedMult
-                );
+                const p = new THREE.Mesh(geo, mat); p.position.copy(pos);
                 scene.add(p);
-                particles.push({ mesh: p, vel, life: 0.7 });
+                particles.push({ mesh: p, vel: new THREE.Vector3((Math.random() - .5) * 28 * spd, (Math.random() * 20 + 5) * spd, (Math.random() - .5) * 28 * spd), life: 0.65 });
             }
         }
 
-        // --- ACTIES VAN DE KNOPPEN ---
+        // --- ACTIES ---
         function actionInfiniteJump() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = 22;
-            if (!ball.invisible) spawnParticles(ball.pos, config.ballColor, 12, 0.8);
-            triggerControllerRumble(70, 0.2, 0.3);
+            if (!ball.invisible) spawnParticles(ball.pos, config.ballColor, 10, 0.8);
+            rumble(70, 0.2, 0.3);
         }
 
         function actionDash() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
-            const dir = getMoveDirection();
-            if (dir.lengthSq() === 0) {
-                dir.set(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-            }
-            ball.vel.addScaledVector(dir, 38);
+            const d = getMoveDirection();
+            if (d.lengthSq() === 0) d.set(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+            ball.vel.addScaledVector(d, 38);
             ball.vel.y = Math.max(ball.vel.y, 6);
-            if (!ball.invisible) spawnParticles(ball.pos, 0x34d399, 16, 1.1);
-            triggerControllerRumble(110, 0.4, 0.5);
+            if (!ball.invisible) spawnParticles(ball.pos, 0x34d399, 14, 1.1);
+            rumble(100, 0.4, 0.5);
         }
 
         function actionSlam() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = -48;
-            if (!ball.invisible) spawnParticles(ball.pos, 0xf87171, 14, 0.9);
-            triggerControllerRumble(130, 0.3, 0.7);
+            if (!ball.invisible) spawnParticles(ball.pos, 0xf87171, 12, 0.9);
+            rumble(120, 0.3, 0.7);
         }
 
         function actionShockwave() {
@@ -2141,31 +781,20 @@
             shockwaveMesh.position.set(ball.pos.x, 0.4, ball.pos.z);
             shockwaveMesh.scale.set(1, 1, 1);
             shockwaveMesh.material.opacity = 0.9;
-            spawnParticles(ball.pos, 0xa78bfa, 25, 1.3);
-            triggerControllerRumble(220, 0.7, 0.9);
+            spawnParticles(ball.pos, 0xa78bfa, 22, 1.2);
+            rumble(200, 0.7, 0.9);
 
-            const swData = { type: 'shockwave', x: ball.pos.x, y: ball.pos.y, z: ball.pos.z };
-            if (!isHost && hostConn && hostConn.open) hostConn.send(swData);
-            if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send(swData); });
+            const pkt = { type: 'shockwave', x: ball.pos.x, y: ball.pos.y, z: ball.pos.z };
+            if (!isHost && hostConn?.open) hostConn.send(pkt);
+            if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send(pkt); });
 
             cars.forEach(car => {
-                const diff = car.pos.clone().sub(ball.pos);
-                diff.y = 0;
-                const dist = diff.length();
-                if (dist < 28 && dist > 0.1) {
-                    diff.normalize();
-                    car.pos.addScaledVector(diff, 14);
-                    car.stunTimer = 1.2;
-                }
+                const diff = car.pos.clone().sub(ball.pos); diff.y = 0;
+                if (diff.length() < 28 && diff.length() > 0.1) { car.pos.addScaledVector(diff.normalize(), 14); car.stun = 1.2; }
             });
-
             Object.values(remoteBalls).forEach(rb => {
                 const diff = rb.mesh.position.clone().sub(ball.pos);
-                const dist = diff.length();
-                if (dist < 25 && dist > 0.1) {
-                    diff.normalize();
-                    rb.targetPos.addScaledVector(diff, 8);
-                }
+                if (diff.length() < 25 && diff.length() > 0.1) rb.netPos.addScaledVector(diff.normalize(), 8);
             });
         }
 
@@ -2173,224 +802,124 @@
             if (isMenuOpen) return;
             ball.invisible = !ball.invisible;
             const btn = document.getElementById('btn-invis');
-
-            if (ball.invisible) {
-                // Zelf zie je jouw bal doorzichtig (ghost mode), voor anderen ben je helemaal onzichtbaar
-                ballMesh.material.opacity = 0.25;
-                ballRing.material.opacity = 0.35;
-                ballLight.intensity = 0.3;
-                ballMesh.castShadow = false;
-                btn.style.boxShadow = '0 0 16px #a5b4fc';
-                showToast('Onzichtbaar actief (anderen zien je niet!)');
-            } else {
-                ballMesh.material.opacity = 1.0;
-                ballRing.material.opacity = 1.0;
-                ballLight.intensity = 1.6;
-                ballMesh.castShadow = true;
-                btn.style.boxShadow = 'none';
-                showToast('Je bent weer zichtbaar!');
-            }
+            ballMesh.material.opacity = ball.invisible ? 0.25 : 1.0;
+            ballRing.material.opacity = ball.invisible ? 0.35 : 1.0;
+            ballLight.intensity = ball.invisible ? 0.3 : 1.6;
+            ballMesh.castShadow = !ball.invisible;
+            btn.style.boxShadow = ball.invisible ? '0 0 15px #a5b4fc' : 'none';
+            showToast(ball.invisible ? 'Onzichtbaar voor AI en spelers!' : 'Weer zichtbaar!');
             sendImmediateState();
         }
 
         function actionToggleGravity() {
             ball.lowGravity = !ball.lowGravity;
-            const btn = document.getElementById('btn-magnet');
-            btn.style.boxShadow = ball.lowGravity ? '0 0 15px #f472b6' : 'none';
-            if (!ball.invisible) spawnParticles(ball.pos, 0xf472b6, 12);
+            document.getElementById('btn-magnet').style.boxShadow = ball.lowGravity ? '0 0 15px #f472b6' : 'none';
         }
 
         function actionToggleSlowMo() {
             ball.slowMo = !ball.slowMo;
-            const btn = document.getElementById('btn-slowmo');
-            btn.style.boxShadow = ball.slowMo ? '0 0 15px #22d3ee' : 'none';
+            document.getElementById('btn-slowmo').style.boxShadow = ball.slowMo ? '0 0 15px #22d3ee' : 'none';
         }
 
         function actionSwitchCamera() {
             camMode = (camMode + 1) % 3;
-            if (camMode === 0) { camPitch = 0.35; }
-            if (camMode === 1) { camPitch = 1.15; }
-            if (camMode === 2) { camPitch = 0.15; }
+            camPitch = camMode === 1 ? 1.15 : (camMode === 2 ? 0.15 : 0.35);
         }
 
         function getMoveDirection() {
-            let forwardInput = 0;
-            let rightInput = 0;
-            if (keys['KeyW'] || keys['ArrowUp']) forwardInput += 1;
-            if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
-            if (keys['KeyD'] || keys['ArrowRight']) rightInput += 1;
-            if (keys['KeyA'] || keys['ArrowLeft']) rightInput -= 1;
+            let fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+            let rgt = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+            if (Math.abs(joyInput.x) > 0.1 || Math.abs(joyInput.y) > 0.1) { rgt = joyInput.x; fwd = -joyInput.y; }
+            if (gpState.moveX || gpState.moveY) { rgt = gpState.moveX; fwd = -gpState.moveY; }
 
-            if (Math.abs(joyInput.x) > 0.1 || Math.abs(joyInput.y) > 0.1) {
-                rightInput = joyInput.x;
-                forwardInput = -joyInput.y;
-            }
-
-            if (Math.abs(gamepadState.moveX) > 0 || Math.abs(gamepadState.moveY) > 0) {
-                rightInput = gamepadState.moveX;
-                forwardInput = -gamepadState.moveY;
-            }
-
-            const forwardDir = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-            const rightDir = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-
-            const moveDir = new THREE.Vector3()
-                .addScaledVector(forwardDir, forwardInput)
-                .addScaledVector(rightDir, rightInput);
-
-            if (moveDir.lengthSq() > 1) moveDir.normalize();
-            return moveDir;
+            const dir = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).multiplyScalar(fwd)
+                .addScaledVector(new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw)), rgt);
+            return dir.lengthSq() > 1 ? dir.normalize() : dir;
         }
 
-        // --- UPDATE LOGICA ---
+        // --- PHYSICS & VELOCITY-BASED NETWERK INTERPOLATIE ---
         function update(rawDt) {
             pollGamepad(rawDt);
-
-            // Vloeiende dead-reckoning extrapolatie (positie + velocity) zodat andere spelers niet schokken!
             const now = performance.now();
+
+            // Vloeiende velocity-based dead reckoning voor andere spelers
             Object.values(remoteBalls).forEach(rb => {
-                if (rb.invis) {
-                    rb.mesh.visible = false;
-                    return;
-                }
+                if (rb.invis) { rb.mesh.visible = false; return; }
                 rb.mesh.visible = true;
-
-                const timeSincePacket = Math.min((now - rb.lastUpdateTime) / 1000, 0.15);
-                const predictedPos = rb.targetPos.clone().addScaledVector(rb.vel, timeSincePacket);
-
-                // Als de afstand door teleporteren/reset erg groot is, spring direct; anders vloeiend lerpen
-                if (rb.mesh.position.distanceToSquared(predictedPos) > 400) {
-                    rb.mesh.position.copy(predictedPos);
-                } else {
-                    const smoothFactor = 1 - Math.exp(-22 * rawDt);
-                    rb.mesh.position.lerp(predictedPos, smoothFactor);
-                }
-
+                const age = Math.min((now - rb.lastNetTime) / 1000, 0.2);
+                const predicted = rb.netPos.clone().addScaledVector(rb.vel, age);
+                if (rb.mesh.position.distanceToSquared(predicted) > 400) rb.mesh.position.copy(predicted);
+                else rb.mesh.position.lerp(predicted, 1 - Math.exp(-25 * rawDt));
                 rb.mesh.rotation.x += rb.vel.z * rawDt * 0.4;
                 rb.mesh.rotation.z -= rb.vel.x * rawDt * 0.4;
             });
 
             if (isMenuOpen || isGameOver) {
-                if (isMenuOpen) {
-                    camYaw += rawDt * 0.25;
-                    updateCamera();
-                }
+                if (isMenuOpen) { camYaw += rawDt * 0.25; updateCamera(); }
                 broadcastNetwork(rawDt);
                 return;
             }
 
             const dt = ball.slowMo ? rawDt * 0.45 : rawDt;
-
             if (isHost && !isGoalPause && config.matchTime < 9000) {
                 timerAccum += rawDt;
-                if (timerAccum >= 1) {
-                    timerAccum -= 1;
-                    timeLeft--;
-                    updateTimerUI();
-                    if (timeLeft <= 0) {
-                        endMatch();
-                        return;
-                    }
-                }
+                if (timerAccum >= 1) { timerAccum -= 1; if (--timeLeft <= 0) { endMatch(); return; } updateTimerUI(); }
             }
 
             if (ball.shockwaveTimer > 0) {
                 ball.shockwaveTimer -= rawDt;
-                const progress = 1 - (ball.shockwaveTimer / 0.45);
-                const scale = 1 + progress * 11;
-                shockwaveMesh.scale.set(scale, scale, scale);
-                shockwaveMesh.material.opacity = (1 - progress) * 0.8;
+                const p = 1 - ball.shockwaveTimer / 0.45;
+                shockwaveMesh.scale.setScalar(1 + p * 11);
+                shockwaveMesh.material.opacity = (1 - p) * 0.8;
             }
 
             const moveDir = getMoveDirection();
-            const isBoosting = (keys['ShiftLeft'] || keys['ShiftRight'] || btnBoostActive || gamepadState.boostHeld) && ball.boost > 0;
+            const boosting = (keys['ShiftLeft'] || keys['ShiftRight'] || btnBoostActive || gpState.boostHeld) && ball.boost > 0;
+            if (moveDir.lengthSq() > 0) ball.vel.addScaledVector(moveDir, (boosting ? 85 : 48) * dt);
 
-            if (moveDir.lengthSq() > 0) {
-                const accel = isBoosting ? 85 : 48;
-                ball.vel.addScaledVector(moveDir, accel * dt);
-            }
-
-            if (isBoosting) {
+            if (boosting) {
                 ball.boost = Math.max(0, ball.boost - 30 * dt);
-                if (moveDir.lengthSq() === 0) {
-                    const forwardDir = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-                    ball.vel.addScaledVector(forwardDir, 75 * dt);
-                }
-                if (!ball.invisible && Math.random() < 0.5) {
-                    spawnParticles(ball.pos, 0xfacc15, 1, 0.7);
-                }
+                if (moveDir.lengthSq() === 0) ball.vel.addScaledVector(new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)), 75 * dt);
+                if (!ball.invisible && Math.random() < 0.5) spawnParticles(ball.pos, 0xfacc15, 1, 0.7);
             } else {
                 ball.boost = Math.min(100, ball.boost + 8 * dt);
             }
 
-            const gravity = ball.lowGravity ? 16 : 48;
-            ball.vel.y -= gravity * dt;
+            ball.vel.y -= (ball.lowGravity ? 16 : 48) * dt;
             ball.vel.x *= Math.pow(0.45, dt);
             ball.vel.z *= Math.pow(0.45, dt);
-
             ball.pos.addScaledVector(ball.vel, dt);
 
+            // Botsing met andere zichtbare ballen
             Object.values(remoteBalls).forEach(rb => {
-                const otherPos = rb.mesh.position;
-                const diff = ball.pos.clone().sub(otherPos);
+                if (rb.invis) return;
+                const diff = ball.pos.clone().sub(rb.mesh.position);
                 const dist = diff.length();
-                const minDist = ball.radius * 2;
-                if (dist < minDist && dist > 0.01) {
-                    const normal = diff.normalize();
-                    const overlap = minDist - dist;
-                    ball.pos.addScaledVector(normal, overlap * 0.6);
-                    ball.vel.addScaledVector(normal, 26);
-                    spawnParticles(ball.pos.clone().sub(normal.multiplyScalar(ball.radius)), 0xffffff, 8, 0.7);
-                    triggerControllerRumble(90, 0.4, 0.4);
+                if (dist < ball.radius * 2 && dist > 0.01) {
+                    const n = diff.normalize();
+                    ball.pos.addScaledVector(n, (ball.radius * 2 - dist) * 0.6);
+                    ball.vel.addScaledVector(n, 26);
                 }
             });
 
             if (ball.pos.y <= ball.radius) {
-                if (ball.vel.y < -35 && !ball.invisible) {
-                    spawnParticles(ball.pos, 0xf87171, 22, 1.2);
-                    triggerControllerRumble(160, 0.6, 0.8);
-                }
+                if (ball.vel.y < -35 && !ball.invisible) { spawnParticles(ball.pos, 0xf87171, 18, 1.1); rumble(150, 0.6, 0.8); }
                 ball.pos.y = ball.radius;
-                if (ball.vel.y < -4) {
-                    ball.vel.y = -ball.vel.y * 0.55;
-                } else {
-                    ball.vel.y = 0;
-                }
-                ball.onGround = true;
-            } else {
-                ball.onGround = false;
+                ball.vel.y = ball.vel.y < -4 ? -ball.vel.y * 0.55 : 0;
             }
+            if (ball.pos.y > WALL_H + 14) { ball.pos.y = WALL_H + 14; ball.vel.y *= -0.5; }
 
-            if (ball.pos.y > WALL_H + 14) {
-                ball.pos.y = WALL_H + 14;
-                ball.vel.y *= -0.5;
-            }
+            const halfW = FIELD_W / 2 - ball.radius, halfL = FIELD_L / 2 - ball.radius;
+            if (ball.pos.x < -halfW) { ball.pos.x = -halfW; ball.vel.x = Math.abs(ball.vel.x) * 0.78; }
+            else if (ball.pos.x > halfW) { ball.pos.x = halfW; ball.vel.x = -Math.abs(ball.vel.x) * 0.78; }
 
-            const halfW = FIELD_W / 2 - ball.radius;
-            if (ball.pos.x < -halfW) {
-                ball.pos.x = -halfW;
-                ball.vel.x = Math.abs(ball.vel.x) * 0.78;
-            } else if (ball.pos.x > halfW) {
-                ball.pos.x = halfW;
-                ball.vel.x = -Math.abs(ball.vel.x) * 0.78;
-            }
-
-            const halfL = FIELD_L / 2 - ball.radius;
-            const inGoalMouth = Math.abs(ball.pos.x) < (GOAL_W / 2 - ball.radius * 0.5) && ball.pos.y < GOAL_H;
-
+            const inGoal = Math.abs(ball.pos.x) < (GOAL_W / 2 - ball.radius * 0.5) && ball.pos.y < GOAL_H;
             if (!isGoalPause) {
-                if (ball.pos.z > FIELD_L / 2 + 1.5 && inGoalMouth) {
-                    if (isHost) triggerGoal('orange');
-                } else if (ball.pos.z < -FIELD_L / 2 - 1.5 && inGoalMouth) {
-                    if (isHost) triggerGoal('blue');
-                } else if (!inGoalMouth) {
-                    if (ball.pos.z > halfL) {
-                        ball.pos.z = halfL;
-                        ball.vel.z = -Math.abs(ball.vel.z) * 0.78;
-                    } else if (ball.pos.z < -halfL) {
-                        ball.pos.z = -halfL;
-                        ball.vel.z = Math.abs(ball.vel.z) * 0.78;
-                    }
+                if (ball.pos.z > FIELD_L / 2 + 1.5 && inGoal) { if (isHost) triggerGoal('orange'); }
+                else if (ball.pos.z < -FIELD_L / 2 - 1.5 && inGoal) { if (isHost) triggerGoal('blue'); }
+                else if (!inGoal) {
+                    if (ball.pos.z > halfL) { ball.pos.z = halfL; ball.vel.z = -Math.abs(ball.vel.z) * 0.78; }
+                    else if (ball.pos.z < -halfL) { ball.pos.z = -halfL; ball.vel.z = Math.abs(ball.vel.z) * 0.78; }
                 }
             }
 
@@ -2401,37 +930,20 @@
             boostPads.forEach(pad => {
                 if (pad.active) {
                     pad.mesh.rotation.y += 2.5 * dt;
-                    pad.mesh.position.y = 1.8 + Math.sin(performance.now() * 0.005) * 0.3;
-                    const dist = Math.hypot(ball.pos.x - pad.x, ball.pos.z - pad.z);
-                    if (dist < ball.radius + 2.2 && ball.pos.y < 5) {
-                        ball.boost = 100;
-                        pad.active = false;
-                        pad.mesh.visible = false;
-                        pad.respawnTimer = 7;
-                        spawnParticles(new THREE.Vector3(pad.x, 1.5, pad.z), 0xfacc15, 12);
-                        triggerControllerRumble(80, 0.3, 0.2);
+                    if (Math.hypot(ball.pos.x - pad.x, ball.pos.z - pad.z) < ball.radius + 2.2 && ball.pos.y < 5) {
+                        ball.boost = 100; pad.active = false; pad.mesh.visible = false; pad.timer = 7;
+                        if (!ball.invisible) spawnParticles(new THREE.Vector3(pad.x, 1.5, pad.z), 0xfacc15, 10);
                     }
-                } else {
-                    pad.respawnTimer -= dt;
-                    if (pad.respawnTimer <= 0) {
-                        pad.active = true;
-                        pad.mesh.visible = true;
-                    }
-                }
+                } else if ((pad.timer -= dt) <= 0) { pad.active = true; pad.mesh.visible = true; }
             });
 
-            updateAICars(dt);
+            updateAICars(dt, now);
 
             for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.life -= dt;
-                p.mesh.position.addScaledVector(p.vel, dt);
-                p.vel.y -= 25 * dt;
+                const p = particles[i]; p.life -= dt;
+                p.mesh.position.addScaledVector(p.vel, dt); p.vel.y -= 25 * dt;
                 p.mesh.scale.setScalar(Math.max(0.01, p.life));
-                if (p.life <= 0) {
-                    scene.remove(p.mesh);
-                    particles.splice(i, 1);
-                }
+                if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
             }
 
             updateCamera();
@@ -2439,336 +951,203 @@
             broadcastNetwork(rawDt);
         }
 
-        function getClosestBallPosition(carPos) {
-            let closest = ball.pos;
-            let minD = carPos.distanceToSquared(ball.pos);
-
+        // Zoek alleen zichtbare ballen voor AI's (onzichtbare spelers worden genegeerd!)
+        function getVisibleTargetForAI(carPos) {
+            let closest = null, minD = Infinity;
+            if (!ball.invisible) {
+                closest = ball.pos;
+                minD = carPos.distanceToSquared(ball.pos);
+            }
             Object.values(remoteBalls).forEach(rb => {
-                const p = rb.mesh.position;
-                const d = carPos.distanceToSquared(p);
-                if (d < minD) {
-                    minD = d;
-                    closest = p;
-                }
+                if (rb.invis) return;
+                const d = carPos.distanceToSquared(rb.mesh.position);
+                if (d < minD) { minD = d; closest = rb.mesh.position; }
             });
             return closest;
         }
 
-        function updateAICars(dt) {
+        function updateAICars(dt, now) {
             cars.forEach(car => {
                 if (isHost) {
-                    if (car.stunTimer > 0) {
-                        car.stunTimer -= dt;
+                    if (car.stun > 0) {
+                        car.stun -= dt;
+                        car.vel.set(0, 0, 0);
                         car.mesh.rotation.y += 12 * dt;
                     } else {
-                        const targetBallPos = getClosestBallPosition(car.pos);
-                        let target = new THREE.Vector3();
+                        const targetBall = getVisibleTargetForAI(car.pos);
                         const attackZ = car.team === 'blue' ? -FIELD_L / 2 : FIELD_L / 2;
                         const defendZ = car.team === 'blue' ? FIELD_L / 2 - 10 : -FIELD_L / 2 + 10;
+                        let target = new THREE.Vector3();
 
-                        if (car.role === 'striker') {
-                            const toGoal = new THREE.Vector3(0, 0, attackZ).sub(targetBallPos).normalize();
-                            target.copy(targetBallPos).addScaledVector(toGoal, -3.2);
+                        if (!targetBall) {
+                            // Als alle spelers onzichtbaar zijn, patrouilleert de AI op eigen helft
+                            target.set(Math.sin(now * 0.0015 + car.startPos.x) * 18, 0, defendZ * 0.65);
+                        } else if (car.role === 'striker') {
+                            const toGoal = new THREE.Vector3(0, 0, attackZ).sub(targetBall).normalize();
+                            target.copy(targetBall).addScaledVector(toGoal, -3.2);
                         } else {
-                            const distToOwnGoal = Math.abs(targetBallPos.z - defendZ);
-                            if (distToOwnGoal < 42) {
-                                target.copy(targetBallPos);
-                            } else {
-                                target.set(THREE.MathUtils.clamp(targetBallPos.x * 0.5, -12, 12), 0, defendZ);
-                            }
+                            target = Math.abs(targetBall.z - defendZ) < 42
+                                ? targetBall.clone()
+                                : new THREE.Vector3(THREE.MathUtils.clamp(targetBall.x * 0.5, -12, 12), 0, defendZ);
                         }
 
-                        const dx = target.x - car.pos.x;
-                        const dz = target.z - car.pos.z;
-                        const desiredYaw = Math.atan2(dx, dz);
-
+                        const desiredYaw = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
                         let diff = desiredYaw - car.yaw;
                         while (diff > Math.PI) diff -= Math.PI * 2;
                         while (diff < -Math.PI) diff += Math.PI * 2;
                         car.yaw += Math.sign(diff) * Math.min(Math.abs(diff), 3.6 * dt);
 
-                        const forward = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw));
-                        car.vel.copy(forward).multiplyScalar(car.speed);
+                        car.vel.set(Math.sin(car.yaw), 0, Math.cos(car.yaw)).multiplyScalar(car.speed);
                         car.pos.addScaledVector(car.vel, dt);
-
                         car.pos.x = THREE.MathUtils.clamp(car.pos.x, -FIELD_W / 2 + 3, FIELD_W / 2 - 3);
                         car.pos.z = THREE.MathUtils.clamp(car.pos.z, -FIELD_L / 2 + 3, FIELD_L / 2 - 3);
-
                         car.mesh.position.copy(car.pos);
                         car.mesh.rotation.y = car.yaw;
                     }
+                } else {
+                    // Client: vloeiende velocity-based interpolatie van AI-auto's
+                    const age = Math.min((now - car.lastNetTime) / 1000, 0.2);
+                    const pred = car.netPos.clone().addScaledVector(car.vel, age);
+                    car.pos.lerp(pred, 1 - Math.exp(-25 * dt));
+                    car.mesh.position.copy(car.pos);
+                    car.mesh.rotation.y = car.yaw;
                 }
 
-                const carCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
-                const dist = ball.pos.distanceTo(carCenter);
-                const hitRadius = ball.radius + 2.8;
-
-                if (dist < hitRadius) {
-                    const normal = ball.pos.clone().sub(carCenter).normalize();
-                    ball.pos.copy(carCenter).addScaledVector(normal, hitRadius + 0.1);
-
-                    const kickPower = 48;
-                    const forward = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw)).multiplyScalar(car.speed);
-                    ball.vel.x = normal.x * kickPower + forward.x * 0.75;
-                    ball.vel.z = normal.z * kickPower + forward.z * 0.75;
+                // Fysieke botsing (als je zichtbaar bent of direct tegen een auto aanrolt)
+                const cCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
+                const dist = ball.pos.distanceTo(cCenter);
+                if (dist < ball.radius + 2.8) {
+                    const n = ball.pos.clone().sub(cCenter).normalize();
+                    ball.pos.copy(cCenter).addScaledVector(n, ball.radius + 2.9);
+                    ball.vel.x = n.x * 48 + car.vel.x * 0.75;
+                    ball.vel.z = n.z * 48 + car.vel.z * 0.75;
                     ball.vel.y = Math.max(ball.vel.y, 16);
-
-                    const teamColor = car.team === 'blue' ? 0x38bdf8 : 0xfb923c;
-                    spawnParticles(ball.pos, teamColor, 16);
-                    triggerControllerRumble(180, 0.7, 0.9);
+                    if (!ball.invisible) spawnParticles(ball.pos, car.team === 'blue' ? 0x38bdf8 : 0xfb923c, 14);
+                    rumble(160, 0.7, 0.9);
                 }
             });
         }
 
         function updateCamera() {
-            const camDist = camMode === 1 ? 42 : (camMode === 2 ? 15 : 23);
-            const offsetX = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-            const offsetY = Math.sin(camPitch) * camDist + (camMode === 1 ? 15 : 4);
-            const offsetZ = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-
-            const desiredPos = new THREE.Vector3(
-                ball.pos.x + offsetX,
-                Math.max(2.5, ball.pos.y + offsetY),
-                ball.pos.z + offsetZ
+            const d = camMode === 1 ? 42 : (camMode === 2 ? 15 : 23);
+            const desired = new THREE.Vector3(
+                ball.pos.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
+                Math.max(2.5, ball.pos.y + Math.sin(camPitch) * d + (camMode === 1 ? 15 : 4)),
+                ball.pos.z + Math.cos(camYaw) * Math.cos(camPitch) * d
             );
-
-            camera.position.lerp(desiredPos, 0.18);
+            camera.position.lerp(desired, 0.18);
             camera.lookAt(ball.pos.x, ball.pos.y + 1.5, ball.pos.z);
         }
 
-        function triggerGoal(scoringTeam, fromNetwork = false) {
+        function triggerGoal(team, fromNet = false) {
             if (isGoalPause) return;
             isGoalPause = true;
+            rumble(300, 0.8, 1.0);
+            if (isHost && !fromNet) Object.values(clientConns).forEach(c => { if (c.open) c.send({ type: 'goal_event', team }); });
 
-            triggerControllerRumble(350, 0.8, 1.0);
-
-            if (isHost && !fromNetwork) {
-                Object.values(clientConns).forEach(c => {
-                    if (c.open) c.send({ type: 'goal_event', team: scoringTeam });
-                });
-            }
-
-            const banner = document.getElementById('banner');
-            const title = document.getElementById('banner-title');
-            const sub = document.getElementById('banner-sub');
+            const banner = document.getElementById('banner'), title = document.getElementById('banner-title');
             document.getElementById('end-btns').style.display = 'none';
-
-            if (scoringTeam === 'blue') {
-                scoreBlue++;
-                document.getElementById('score-blue').textContent = scoreBlue;
-                title.textContent = "GOAL!";
-                title.className = "blue-text";
-                sub.textContent = "Blauw AI heeft gescoord!";
-                banner.style.borderColor = "#38bdf8";
-                spawnParticles(ball.pos, 0x38bdf8, 45);
-                appendChatMessage('', 'GOAL! Blauw AI heeft gescoord!', 0, true);
+            if (team === 'blue') {
+                document.getElementById('score-blue').textContent = ++scoreBlue;
+                title.textContent = 'GOAL!'; title.className = 'blue-text'; banner.style.borderColor = '#38bdf8';
+                document.getElementById('banner-sub').textContent = 'Blauw AI scoort!';
+                spawnParticles(ball.pos, 0x38bdf8, 40);
             } else {
-                scoreOrange++;
-                document.getElementById('score-orange').textContent = scoreOrange;
-                title.textContent = "GOAL!";
-                title.className = "orange-text";
-                sub.textContent = "Oranje AI heeft gescoord!";
-                banner.style.borderColor = "#fb923c";
-                spawnParticles(ball.pos, 0xfb923c, 45);
-                appendChatMessage('', 'GOAL! Oranje AI heeft gescoord!', 0, true);
+                document.getElementById('score-orange').textContent = ++scoreOrange;
+                title.textContent = 'GOAL!'; title.className = 'orange-text'; banner.style.borderColor = '#fb923c';
+                document.getElementById('banner-sub').textContent = 'Oranje AI scoort!';
+                spawnParticles(ball.pos, 0xfb923c, 40);
             }
-
-            cars.forEach(c => {
-                const push = c.pos.clone().sub(ball.pos).normalize();
-                c.pos.addScaledVector(push, 15);
-            });
-
             banner.classList.add('active');
-
-            setTimeout(() => {
-                if (!isGameOver) {
-                    banner.classList.remove('active');
-                    resetPositions();
-                    isGoalPause = false;
-                }
-            }, 2400);
+            setTimeout(() => { if (!isGameOver) { banner.classList.remove('active'); resetPositions(); isGoalPause = false; } }, 2300);
         }
 
         function endMatch() {
             isGameOver = true;
-            const banner = document.getElementById('banner');
-            const title = document.getElementById('banner-title');
-            const sub = document.getElementById('banner-sub');
-            document.getElementById('end-btns').style.display = 'flex';
-
-            if (scoreBlue > scoreOrange) {
-                title.textContent = "BLAUW WINT!";
-                title.className = "blue-text";
-                banner.style.borderColor = "#38bdf8";
-            } else if (scoreOrange > scoreBlue) {
-                title.textContent = "ORANJE WINT!";
-                title.className = "orange-text";
-                banner.style.borderColor = "#fb923c";
-            } else {
-                title.textContent = "GELIJKSPEL!";
-                title.className = "";
-                banner.style.borderColor = "#ffffff";
-            }
-            sub.textContent = `Eindstand: ${scoreBlue} - ${scoreOrange}`;
+            const banner = document.getElementById('banner'), title = document.getElementById('banner-title');
+            document.getElementById('end-btns').style.display = 'block';
+            title.textContent = scoreBlue > scoreOrange ? 'BLAUW WINT!' : (scoreOrange > scoreBlue ? 'ORANJE WINT!' : 'GELIJKSPEL!');
+            title.className = scoreBlue > scoreOrange ? 'blue-text' : (scoreOrange > scoreBlue ? 'orange-text' : '');
+            document.getElementById('banner-sub').textContent = `Eindstand: ${scoreBlue} - ${scoreOrange}`;
             banner.classList.add('active');
         }
 
         function updateTimerUI() {
-            if (config.matchTime >= 9000) {
-                document.getElementById('timer').textContent = "∞";
-                return;
-            }
-            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-            const secs = (timeLeft % 60).toString().padStart(2, '0');
-            document.getElementById('timer').textContent = `${mins}:${secs}`;
+            document.getElementById('timer').textContent = config.matchTime >= 9000 ? '∞' :
+                `${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`;
         }
 
         function updateBoostUI() {
             const b = Math.round(ball.boost);
             document.getElementById('boost-num').textContent = b;
-            const circle = document.getElementById('boost-circle');
-            const circumference = 208;
-            circle.style.strokeDashoffset = circumference - (b / 100) * circumference;
-            circle.style.stroke = b < 25 ? '#ef4444' : '#facc15';
+            const c = document.getElementById('boost-circle');
+            c.style.strokeDashoffset = 190 - (b / 100) * 190;
+            c.style.stroke = b < 25 ? '#ef4444' : '#facc15';
         }
 
-        // --- MENU LOGICA ---
-        function setupMenuEvents() {
-            function bindOptionGroup(containerId, configKey) {
-                const container = document.getElementById(containerId);
-                const btns = container.querySelectorAll('.opt-btn');
-                btns.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        btns.forEach(b => b.classList.remove('selected'));
-                        btn.classList.add('selected');
-                        config[configKey] = parseInt(btn.dataset.val, 10);
-                    });
-                });
-            }
-
-            bindOptionGroup('opt-ai-count', 'aiPerTeam');
-            bindOptionGroup('opt-ai-speed', 'aiSpeed');
-            bindOptionGroup('opt-time', 'matchTime');
-
-            const nameInput = document.getElementById('player-name-input');
-            nameInput.addEventListener('input', () => {
-                config.playerName = nameInput.value.trim() || 'Speler';
-                updateLobbyUI();
-            });
-
-            const skinBtns = document.querySelectorAll('.skin-btn');
-            skinBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    skinBtns.forEach(b => b.classList.remove('selected'));
-                    btn.classList.add('selected');
-                    config.ballColor = parseInt(btn.dataset.color, 16);
-                    if (ballRing) ballRing.material.color.setHex(config.ballColor);
-                    if (ballLight) ballLight.color.setHex(config.ballColor);
-                });
-            });
-
-            document.getElementById('copy-code-btn').addEventListener('click', () => {
-                copyTextFallback(myRoomCode);
-            });
-
-            document.getElementById('copy-link-btn').addEventListener('click', () => {
-                const url = new URL(window.location.href);
-                url.searchParams.set('room', myRoomCode);
-                copyTextFallback(url.toString());
-            });
-
-            document.getElementById('join-btn').addEventListener('click', () => {
-                const code = document.getElementById('join-code-input').value;
-                connectToHost(code);
-            });
-
-            document.getElementById('ready-toggle-btn').addEventListener('click', toggleLocalReady);
-
-            document.getElementById('start-game-btn').addEventListener('click', () => {
-                if (isHost && areAllPlayersReady()) {
-                    startNewMatch(false);
-                }
-            });
-
-            document.getElementById('menu-toggle-btn').addEventListener('click', openLobbyMenu);
-
-            document.getElementById('back-menu-btn').addEventListener('click', () => {
-                document.getElementById('banner').classList.remove('active');
-                openLobbyMenu();
-            });
-
-            document.getElementById('restart-btn').addEventListener('click', () => startNewMatch(false));
-        }
-
-        function startNewMatch(fromNetwork = false) {
-            scoreBlue = 0;
-            scoreOrange = 0;
-            timeLeft = config.matchTime;
-            isGameOver = false;
-            isGoalPause = false;
-            isMenuOpen = false;
-
+        function startNewMatch(fromNet = false) {
+            scoreBlue = 0; scoreOrange = 0; timeLeft = config.matchTime;
+            isGameOver = false; isGoalPause = false; isMenuOpen = false;
             document.getElementById('score-blue').textContent = '0';
             document.getElementById('score-orange').textContent = '0';
             document.getElementById('banner').classList.remove('active');
             document.getElementById('start-menu').classList.add('hidden');
-
-            updateTimerUI();
-            spawnAICars();
-            resetPositions();
-
-            if (isHost && !fromNetwork) {
-                Object.values(clientConns).forEach(c => {
-                    if (c.open) c.send({ type: 'start_match', config: config });
-                });
-            }
+            updateTimerUI(); spawnAICars(); resetPositions();
+            if (isHost && !fromNet) Object.values(clientConns).forEach(c => { if (c.open) c.send({ type: 'start_match', config }); });
         }
 
-        // --- BESTURING & ACTIEKNOPPEN ---
-        function bindActionButton(id, onPress, onRelease) {
-            const el = document.getElementById(id);
-            const triggerDown = (e) => {
-                e.preventDefault();
-                el.classList.add('pressed');
-                if (onPress) onPress();
+        function setupEvents() {
+            const bindGroup = (id, key) => {
+                const btns = document.getElementById(id).querySelectorAll('.opt-btn');
+                btns.forEach(b => b.addEventListener('click', () => {
+                    btns.forEach(x => x.classList.remove('selected'));
+                    b.classList.add('selected');
+                    config[key] = parseInt(b.dataset.val, 10);
+                }));
             };
-            const triggerUp = (e) => {
-                e.preventDefault();
-                el.classList.remove('pressed');
-                if (onRelease) onRelease();
-            };
-            el.addEventListener('mousedown', triggerDown);
-            el.addEventListener('mouseup', triggerUp);
-            el.addEventListener('mouseleave', triggerUp);
-            el.addEventListener('touchstart', triggerDown, { passive: false });
-            el.addEventListener('touchend', triggerUp, { passive: false });
-        }
+            bindGroup('opt-ai-count', 'aiPerTeam');
+            bindGroup('opt-ai-speed', 'aiSpeed');
+            bindGroup('opt-time', 'matchTime');
 
-        function setupGameEvents() {
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('player-name-input').addEventListener('input', e => {
+                config.playerName = e.target.value.trim() || 'Speler';
+                updateLobbyUI();
+            });
+            document.querySelectorAll('.skin-btn').forEach(b => b.addEventListener('click', () => {
+                document.querySelectorAll('.skin-btn').forEach(x => x.classList.remove('selected'));
+                b.classList.add('selected');
+                config.ballColor = parseInt(b.dataset.color, 16);
+                ballRing.material.color.setHex(config.ballColor);
+                ballLight.color.setHex(config.ballColor);
+            }));
+
+            document.getElementById('copy-code-btn').addEventListener('click', () => copyText(myRoomCode));
+            document.getElementById('copy-link-btn').addEventListener('click', () => {
+                const u = new URL(window.location.href); u.searchParams.set('room', myRoomCode); copyText(u.toString());
+            });
+            document.getElementById('join-btn').addEventListener('click', () => connectToHost(document.getElementById('join-code-input').value));
+            document.getElementById('ready-toggle-btn').addEventListener('click', toggleLocalReady);
+            document.getElementById('start-game-btn').addEventListener('click', () => { if (isHost && areAllPlayersReady()) startNewMatch(false); });
+            document.getElementById('menu-toggle-btn').addEventListener('click', openLobbyMenu);
+            document.getElementById('back-menu-btn').addEventListener('click', () => { document.getElementById('banner').classList.remove('active'); openLobbyMenu(); });
+            document.getElementById('restart-btn').addEventListener('click', () => startNewMatch(false));
+
+            // Chat
+            const cIn = document.getElementById('chat-input');
+            document.getElementById('chat-send-btn').addEventListener('click', () => { sendChat(cIn.value); cIn.value = ''; cIn.blur(); });
+            cIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { sendChat(cIn.value); cIn.value = ''; cIn.blur(); } });
+            document.querySelectorAll('.qc-btn').forEach(b => b.addEventListener('click', () => sendChat(b.dataset.msg)));
+            document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+                const w = document.getElementById('chat-widget');
+                w.classList.toggle('collapsed');
+                document.getElementById('chat-toggle-btn').textContent = w.classList.contains('collapsed') ? 'Toon' : 'Verberg';
             });
 
+            // Toetsenbord
             window.addEventListener('keydown', e => {
-                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-
-                if (e.code === 'Enter') {
-                    e.preventDefault();
-                    const widget = document.getElementById('chat-widget');
-                    const toggleBtn = document.getElementById('chat-toggle-btn');
-                    if (widget.classList.contains('collapsed')) {
-                        widget.classList.remove('collapsed');
-                        toggleBtn.textContent = 'Verberg';
-                    }
-                    document.getElementById('chat-input').focus();
-                    return;
-                }
-
-                if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-                    e.preventDefault();
-                }
+                if (document.activeElement?.tagName === 'INPUT') return;
+                if (e.code === 'Enter') { e.preventDefault(); document.getElementById('chat-widget').classList.remove('collapsed'); cIn.focus(); return; }
+                if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
                 if (!keys[e.code]) {
                     if (e.code === 'Space') actionInfiniteJump();
                     if (e.code === 'KeyE') actionDash();
@@ -2782,100 +1161,62 @@
                 }
                 keys[e.code] = true;
             });
+            window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-            window.addEventListener('keyup', e => {
-                keys[e.code] = false;
-            });
+            const bindBtn = (id, downFn, upFn) => {
+                const el = document.getElementById(id);
+                const d = e => { e.preventDefault(); el.classList.add('pressed'); downFn?.(); };
+                const u = e => { e.preventDefault(); el.classList.remove('pressed'); upFn?.(); };
+                el.addEventListener('mousedown', d); el.addEventListener('mouseup', u); el.addEventListener('mouseleave', u);
+                el.addEventListener('touchstart', d, { passive: false }); el.addEventListener('touchend', u, { passive: false });
+            };
+            bindBtn('btn-jump', actionInfiniteJump);
+            bindBtn('btn-boost', () => btnBoostActive = true, () => btnBoostActive = false);
+            bindBtn('btn-dash', actionDash);
+            bindBtn('btn-slam', actionSlam);
+            bindBtn('btn-shock', actionShockwave);
+            bindBtn('btn-invis', actionToggleInvisibility);
+            bindBtn('btn-magnet', actionToggleGravity);
+            bindBtn('btn-slowmo', actionToggleSlowMo);
+            bindBtn('btn-cam', actionSwitchCamera);
+            bindBtn('btn-reset', resetPositions);
 
-            bindActionButton('btn-jump', actionInfiniteJump);
-            bindActionButton('btn-boost', () => { btnBoostActive = true; }, () => { btnBoostActive = false; });
-            bindActionButton('btn-dash', actionDash);
-            bindActionButton('btn-slam', actionSlam);
-            bindActionButton('btn-shock', actionShockwave);
-            bindActionButton('btn-invis', actionToggleInvisibility);
-            bindActionButton('btn-magnet', actionToggleGravity);
-            bindActionButton('btn-slowmo', actionToggleSlowMo);
-            bindActionButton('btn-cam', actionSwitchCamera);
-            bindActionButton('btn-reset', resetPositions);
-
-            // Camera slepen met muis
+            // Camera slepen & Resize
+            window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
             const dom = renderer.domElement;
-            dom.addEventListener('mousedown', e => {
-                isDragging = true;
-                prevMouse = { x: e.clientX, y: e.clientY };
-            });
+            dom.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
             window.addEventListener('mousemove', e => {
                 if (!isDragging) return;
-                const dx = e.clientX - prevMouse.x;
-                const dy = e.clientY - prevMouse.y;
-                camYaw -= dx * 0.007;
-                camPitch = THREE.MathUtils.clamp(camPitch + dy * 0.005, 0.08, 1.25);
+                camYaw -= (e.clientX - prevMouse.x) * 0.007;
+                camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - prevMouse.y) * 0.005, 0.08, 1.25);
                 prevMouse = { x: e.clientX, y: e.clientY };
             });
             window.addEventListener('mouseup', () => isDragging = false);
-
-            // Camera slepen met touchscreen
-            dom.addEventListener('touchstart', e => {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                }
-            }, { passive: true });
+            dom.addEventListener('touchstart', e => { if (e.touches.length === 1) { isDragging = true; prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY }; } }, { passive: true });
             dom.addEventListener('touchmove', e => {
                 if (!isDragging || e.touches.length !== 1) return;
-                const dx = e.touches[0].clientX - prevMouse.x;
-                const dy = e.touches[0].clientY - prevMouse.y;
-                camYaw -= dx * 0.009;
-                camPitch = THREE.MathUtils.clamp(camPitch + dy * 0.007, 0.08, 1.25);
+                camYaw -= (e.touches[0].clientX - prevMouse.x) * 0.009;
+                camPitch = THREE.MathUtils.clamp(camPitch + (e.touches[0].clientY - prevMouse.y) * 0.007, 0.08, 1.25);
                 prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             }, { passive: true });
             dom.addEventListener('touchend', () => isDragging = false);
 
-            // Virtuele Joystick
-            const joyBase = document.getElementById('joy-base');
-            const joyKnob = document.getElementById('joy-knob');
-            let joyDragging = false;
-
-            function updateJoystick(clientX, clientY) {
-                const rect = joyBase.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                let dx = clientX - cx;
-                let dy = clientY - cy;
-                const maxR = 30;
+            // Joystick
+            const jBase = document.getElementById('joy-base'), jKnob = document.getElementById('joy-knob');
+            let jDrag = false;
+            const moveJoy = (cx, cy) => {
+                const r = jBase.getBoundingClientRect();
+                let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
                 const dist = Math.hypot(dx, dy);
-                if (dist > maxR) {
-                    dx = (dx / dist) * maxR;
-                    dy = (dy / dist) * maxR;
-                }
-                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-                joyInput.x = dx / maxR;
-                joyInput.y = dy / maxR;
-            }
-
-            joyBase.addEventListener('touchmove', e => {
-                e.preventDefault();
-                updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-            }, { passive: false });
-            joyBase.addEventListener('touchend', () => {
-                joyKnob.style.transform = 'translate(0px, 0px)';
-                joyInput = { x: 0, y: 0 };
-            });
-
-            joyBase.addEventListener('mousedown', e => {
-                joyDragging = true;
-                updateJoystick(e.clientX, e.clientY);
-            });
-            window.addEventListener('mousemove', e => {
-                if (joyDragging) updateJoystick(e.clientX, e.clientY);
-            });
-            window.addEventListener('mouseup', () => {
-                if (joyDragging) {
-                    joyDragging = false;
-                    joyKnob.style.transform = 'translate(0px, 0px)';
-                    joyInput = { x: 0, y: 0 };
-                }
-            });
+                if (dist > 28) { dx = (dx / dist) * 28; dy = (dy / dist) * 28; }
+                jKnob.style.transform = `translate(${dx}px,${dy}px)`;
+                joyInput = { x: dx / 28, y: dy / 28 };
+            };
+            jBase.addEventListener('touchmove', e => { e.preventDefault(); moveJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+            jBase.addEventListener('touchend', () => { jKnob.style.transform = 'translate(0,0)'; joyInput = { x: 0, y: 0 }; });
+            jBase.addEventListener('mousedown', e => { jDrag = true; moveJoy(e.clientX, e.clientY); });
+            window.addEventListener('mousemove', e => { if (jDrag) moveJoy(e.clientX, e.clientY); });
+            window.addEventListener('mouseup', () => { if (jDrag) { jDrag = false; jKnob.style.transform = 'translate(0,0)'; joyInput = { x: 0, y: 0 }; } });
         }
 
         function animate(now) {
@@ -2886,9 +1227,7 @@
             renderer.render(scene, camera);
         }
 
-        window.onload = function() {
-            init();
-        };
+        window.onload = init;
     </script>
 </body>
 </html>
