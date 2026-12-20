@@ -976,15 +976,16 @@
         let joyInput = { x: 0, y: 0 };
         let btnBoostActive = false;
 
-        // HTML5 Gamepad API State
+        // HTML5 Gamepad API State (multi-slot + live input detectie)
         const gamepadState = {
             connected: false,
             blockedByIframe: false,
-            index: null,
+            activeSlot: null,
             moveX: 0,
             moveY: 0,
             boostHeld: false,
-            prevButtons: {}
+            prevButtons: {},
+            lastDebugText: ''
         };
 
         // --- HELPER: TOAST ---
@@ -1013,10 +1014,10 @@
 
         // --- CONTROLLER (GAMEPAD API) SYSTEEM ---
         function triggerControllerRumble(durationMs = 140, weakMag = 0.4, strongMag = 0.6) {
-            if (!gamepadState.connected || gamepadState.blockedByIframe || gamepadState.index === null) return;
+            if (!gamepadState.connected || gamepadState.blockedByIframe || gamepadState.activeSlot === null) return;
             try {
                 const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-                const gp = gamepads[gamepadState.index];
+                const gp = gamepads[gamepadState.activeSlot];
                 if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.playEffect === 'function') {
                     gp.vibrationActuator.playEffect('dual-rumble', {
                         startDelay: 0,
@@ -1025,45 +1026,59 @@
                         strongMagnitude: strongMag
                     }).catch(() => {});
                 }
-            } catch (e) {
-                // Negeer als browser/iframe rumble blokkeert
-            }
+            } catch (e) {}
         }
 
-        function setGamepadConnectedUI(gp) {
-            if (!gamepadState.connected || gamepadState.index !== gp.index) {
-                gamepadState.connected = true;
-                gamepadState.index = gp.index;
-                const badge = document.getElementById('gamepad-status');
-                const shortName = (gp.id || 'Controller').split('(')[0].trim().slice(0, 18);
-                badge.textContent = 'Controller: ' + shortName;
+        function updateGamepadBadge(gp, inputLabel = '') {
+            const badge = document.getElementById('gamepad-status');
+            if (!gp) {
+                badge.textContent = 'Druk controller-knop...';
+                badge.classList.remove('connected');
+                return;
+            }
+            const shortName = (gp.id || 'Controller').split('(')[0].trim().slice(0, 16);
+            const suffix = inputLabel ? ` [${inputLabel}]` : '';
+            const text = `Controller #${gp.index + 1}: ${shortName}${suffix}`;
+            if (gamepadState.lastDebugText !== text) {
+                gamepadState.lastDebugText = text;
+                badge.textContent = text;
                 badge.classList.remove('blocked');
                 badge.classList.add('connected');
-                showToast('Controller actief: ' + shortName);
-                appendChatMessage('', 'Controller verbonden: ' + shortName, 0, true);
-                triggerControllerRumble(160, 0.4, 0.4);
             }
         }
 
         function setupGamepadEvents() {
             window.addEventListener('gamepadconnected', (e) => {
-                setGamepadConnectedUI(e.gamepad);
+                gamepadState.connected = true;
+                if (gamepadState.activeSlot === null) {
+                    gamepadState.activeSlot = e.gamepad.index;
+                }
+                updateGamepadBadge(e.gamepad);
+                showToast('Controller gedetecteerd (Poort #' + (e.gamepad.index + 1) + ')');
+                triggerControllerRumble(160, 0.4, 0.4);
             });
 
             window.addEventListener('gamepaddisconnected', (e) => {
-                if (gamepadState.index === e.gamepad.index) {
-                    gamepadState.connected = false;
-                    gamepadState.index = null;
+                if (gamepadState.activeSlot === e.gamepad.index) {
+                    gamepadState.activeSlot = null;
                     gamepadState.moveX = 0;
                     gamepadState.moveY = 0;
                     gamepadState.boostHeld = false;
-                    gamepadState.prevButtons = {};
-                    const badge = document.getElementById('gamepad-status');
-                    badge.textContent = 'Geen Controller';
-                    badge.classList.remove('connected');
-                    showToast('Controller losgekoppeld');
                 }
             });
+        }
+
+        function hasGamepadActivity(gp) {
+            if (!gp || !gp.connected) return false;
+            for (let b = 0; b < gp.buttons.length; b++) {
+                const btn = gp.buttons[b];
+                if (btn && (btn.pressed || btn.value > 0.35)) return true;
+            }
+            for (let a = 0; a < Math.min(gp.axes.length, 6); a++) {
+                // Negeer rustpositie van hat-switch (vaak > 1.0 of -1.0 op as 9)
+                if (Math.abs(gp.axes[a]) > 0.25 && Math.abs(gp.axes[a]) <= 1.05) return true;
+            }
+            return false;
         }
 
         function pollGamepad(dt) {
@@ -1079,126 +1094,145 @@
             try {
                 gamepads = navigator.getGamepads();
             } catch (err) {
-                // In sommige preview-iframes blokkeert de permissions policy navigator.getGamepads()
                 gamepadState.blockedByIframe = true;
                 const badge = document.getElementById('gamepad-status');
                 badge.textContent = 'Geblokkeerd in Preview (werkt op GitHub Pages!)';
                 badge.classList.add('blocked');
-                appendChatMessage('', 'Let op: Preview-venster blokkeert controllers. Zet index.html op GitHub Pages of open in een eigen tabblad voor controller-ondersteuning.', 0, true);
                 return;
             }
 
-            // Scan alle 4 controller-slots zodat ook een controller op slot 1, 2 of 3 werkt
-            let gp = null;
-            if (gamepadState.index !== null && gamepads[gamepadState.index] && gamepads[gamepadState.index].connected) {
-                gp = gamepads[gamepadState.index];
-            } else {
-                for (let i = 0; i < gamepads.length; i++) {
-                    if (gamepads[i] && gamepads[i].connected) {
-                        gp = gamepads[i];
+            // 1. Zoek eerst naar een poort waarop NU actief een knop of stick wordt bewogen!
+            // Dit voorkomt dat virtuele toetsenbord/muis-gamepads op poort 0 je echte controller blokkeren.
+            let activeGp = null;
+            let fallbackGp = null;
+
+            for (let i = 0; i < gamepads.length; i++) {
+                const candidate = gamepads[i];
+                if (candidate && candidate.connected) {
+                    if (!fallbackGp) fallbackGp = candidate;
+                    if (hasGamepadActivity(candidate)) {
+                        activeGp = candidate;
+                        if (gamepadState.activeSlot !== i) {
+                            gamepadState.activeSlot = i;
+                            gamepadState.prevButtons = {};
+                        }
                         break;
                     }
                 }
             }
 
-            if (!gp) {
+            if (!activeGp && gamepadState.activeSlot !== null && gamepads[gamepadState.activeSlot]?.connected) {
+                activeGp = gamepads[gamepadState.activeSlot];
+            } else if (!activeGp) {
+                activeGp = fallbackGp;
+                if (activeGp) gamepadState.activeSlot = activeGp.index;
+            }
+
+            if (!activeGp) {
+                gamepadState.connected = false;
                 gamepadState.moveX = 0;
                 gamepadState.moveY = 0;
                 gamepadState.boostHeld = false;
+                updateGamepadBadge(null);
                 return;
             }
 
-            setGamepadConnectedUI(gp);
+            gamepadState.connected = true;
 
             const deadzone = 0.16;
             const applyDeadzone = (val) => (Math.abs(val) < deadzone ? 0 : val);
 
-            // Linker analoge stick + D-pad links/rechts voor bewegen
-            let lx = applyDeadzone(gp.axes[0] || 0);
-            let ly = applyDeadzone(gp.axes[1] || 0);
-            if (gp.buttons[14] && gp.buttons[14].pressed) lx = -1;
-            if (gp.buttons[15] && gp.buttons[15].pressed) lx = 1;
+            // Linker analoge stick + D-pad (knoppen 12-15 of hat-switch as 9)
+            let lx = applyDeadzone(activeGp.axes[0] || 0);
+            let ly = applyDeadzone(activeGp.axes[1] || 0);
+
+            if (activeGp.buttons[14]?.pressed) lx = -1;
+            if (activeGp.buttons[15]?.pressed) lx = 1;
+            if (activeGp.buttons[12]?.pressed && isMenuOpen) ly = -1;
+            if (activeGp.buttons[13]?.pressed && isMenuOpen) ly = 1;
+
+            // Sommige USB-controllers sturen D-pad via as 9 (-1 tot +1)
+            if (activeGp.axes.length > 9 && Math.abs(activeGp.axes[9]) <= 1.05) {
+                const hat = activeGp.axes[9];
+                if (Math.abs(hat - (-1.0)) < 0.15) ly = -1;       // Omhoog
+                else if (Math.abs(hat - 0.14) < 0.15) ly = 1;     // Omlaag
+                else if (Math.abs(hat - 0.71) < 0.15) lx = -1;    // Links
+                else if (Math.abs(hat - (-0.43)) < 0.15) lx = 1;  // Rechts
+            }
+
             gamepadState.moveX = lx;
             gamepadState.moveY = ly;
 
-            // Rechter analoge stick (axes 2 & 3, met fallback naar 4 & 5 voor oudere drivers)
-            const rx = applyDeadzone(gp.axes[2] !== undefined ? gp.axes[2] : (gp.axes[4] || 0));
-            const ry = applyDeadzone(gp.axes[3] !== undefined ? gp.axes[3] : (gp.axes[5] || 0));
+            // Rechter analoge stick (camera 360 graden draaien)
+            const rx = applyDeadzone(activeGp.axes[2] !== undefined ? activeGp.axes[2] : (activeGp.axes[4] || 0));
+            const ry = applyDeadzone(activeGp.axes[3] !== undefined ? activeGp.axes[3] : (activeGp.axes[5] || 0));
             if (rx !== 0 || ry !== 0) {
                 camYaw -= rx * 2.8 * dt;
                 camPitch = THREE.MathUtils.clamp(camPitch + ry * 1.9 * dt, 0.08, 1.25);
             }
 
-            // Veilige edge-detection voor alle knoppen
-            const isBtnDown = (idx) => !!(gp.buttons[idx] && (gp.buttons[idx].pressed || gp.buttons[idx].value > 0.5));
+            // Detecteer welke knoppen op dit moment ingedrukt zijn voor live feedback
+            let pressedList = [];
+            for (let b = 0; b < activeGp.buttons.length; b++) {
+                if (activeGp.buttons[b] && (activeGp.buttons[b].pressed || activeGp.buttons[b].value > 0.45)) {
+                    pressedList.push('B' + b);
+                }
+            }
+            const debugStr = pressedList.length > 0
+                ? pressedList.join('+')
+                : (Math.abs(lx) > 0 || Math.abs(ly) > 0 ? 'Stick' : '');
+            updateGamepadBadge(activeGp, debugStr);
+
+            const slotPrefix = activeGp.index + '_';
+            const isBtnDown = (idx) => !!(activeGp.buttons[idx] && (activeGp.buttons[idx].pressed || activeGp.buttons[idx].value > 0.45));
             const isJustPressed = (idx) => {
+                const key = slotPrefix + idx;
                 const down = isBtnDown(idx);
-                const wasDown = !!gamepadState.prevButtons[idx];
-                gamepadState.prevButtons[idx] = down;
+                const wasDown = !!gamepadState.prevButtons[key];
+                gamepadState.prevButtons[key] = down;
                 return down && !wasDown;
             };
 
-            // Als menu open is: Start (9) of A/Kruisje (0) start de wedstrijd
+            // Check alle belangrijke knoppen elke frame zodat prevButtons altijd synchroon blijft
+            const p0 = isJustPressed(0);   // A / Kruisje
+            const p1 = isJustPressed(1);   // B / Rondje
+            const p2 = isJustPressed(2);   // X / Vierkantje
+            const p3 = isJustPressed(3);   // Y / Driehoekje
+            const p4 = isJustPressed(4);   // L1 / LB
+            const p5 = isJustPressed(5);   // R1 / RB
+            const p6 = isJustPressed(6);   // L2 / LT
+            const p8 = isJustPressed(8);   // Select / Share
+            const p9 = isJustPressed(9);   // Start / Options
+            const p12 = isJustPressed(12); // D-pad Omhoog
+            const p13 = isJustPressed(13); // D-pad Omlaag
+
+            // Als menu open is: elke hoofdknop (A/B/X/Y/Start) start direct de wedstrijd!
             if (isMenuOpen) {
-                if (isJustPressed(9) || isJustPressed(0)) {
+                if (p0 || p1 || p2 || p3 || p8 || p9) {
                     startNewMatch(false);
                 }
                 return;
             }
 
-            // Als wedstrijd voorbij is: Start (9) of A/Kruisje (0) herstart
+            // Als game over is: elke hoofdknop herstart
             if (isGameOver) {
-                if (isJustPressed(9) || isJustPressed(0)) {
+                if (p0 || p1 || p2 || p3 || p8 || p9) {
                     startNewMatch(false);
                 }
                 return;
             }
 
-            // 0 = A / Kruisje -> Oneindig Springen
-            if (isJustPressed(0)) {
-                actionInfiniteJump();
-            }
-
-            // 1 = B / Rondje of 7 = R2/RT -> Boost (vasthouden)
+            // In-game acties:
+            if (p0) actionInfiniteJump();
             gamepadState.boostHeld = isBtnDown(1) || isBtnDown(7);
-
-            // 2 = X / Vierkantje -> Dash
-            if (isJustPressed(2)) {
-                actionDash();
-            }
-
-            // 3 = Y / Driehoekje -> Camera stand wisselen
-            if (isJustPressed(3)) {
-                actionSwitchCamera();
-            }
-
-            // 4 = L1/LB of 6 = L2/LT -> Slam
-            if (isJustPressed(4) || isJustPressed(6)) {
-                actionSlam();
-            }
-
-            // 5 = R1/RB -> Schokgolf
-            if (isJustPressed(5)) {
-                actionShockwave();
-            }
-
-            // 12 = D-Pad Omhoog -> Zwaartekracht toggle
-            if (isJustPressed(12)) {
-                actionToggleGravity();
-            }
-
-            // 13 = D-Pad Omlaag -> Slow-Mo toggle
-            if (isJustPressed(13)) {
-                actionToggleSlowMo();
-            }
-
-            // 8 = Select / Share -> Reset Bal
-            if (isJustPressed(8)) {
-                resetPositions();
-            }
-
-            // 9 = Start / Options -> Open Menu
-            if (isJustPressed(9)) {
+            if (p2) actionDash();
+            if (p3) actionSwitchCamera();
+            if (p4 || p6) actionSlam();
+            if (p5) actionShockwave();
+            if (p12) actionToggleGravity();
+            if (p13) actionToggleSlowMo();
+            if (p8) resetPositions();
+            if (p9) {
                 isMenuOpen = true;
                 document.getElementById('start-menu').classList.remove('hidden');
             }
