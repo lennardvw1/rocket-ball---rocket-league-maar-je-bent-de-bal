@@ -1,3 +1,5 @@
+# Rocket League 3D: Online Multiplayer + Controller
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -88,6 +90,8 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 6px;
         }
         .mp-title {
             font-size: 0.85rem;
@@ -96,6 +100,11 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
+        .status-badges {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
         .mp-status {
             font-size: 0.75rem;
             font-weight: 700;
@@ -103,6 +112,19 @@
             background: rgba(74, 222, 128, 0.12);
             padding: 3px 8px;
             border-radius: 6px;
+        }
+        .gamepad-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #94a3b8;
+            background: rgba(148, 163, 184, 0.15);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .gamepad-badge.connected {
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.18);
+            border: 1px solid rgba(250, 204, 21, 0.4);
         }
         .mp-grid {
             display: grid;
@@ -255,6 +277,20 @@
             transform: scale(1.15);
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
         }
+        .name-input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #ffffff;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .name-input:focus { border-color: #38bdf8; }
         .play-btn {
             width: 100%;
             background: linear-gradient(135deg, #2563eb, #0284c7);
@@ -387,6 +423,129 @@
             color: #cbd5e1;
         }
 
+        /* IN-GAME CHATBOX (LINKSBOVEN) */
+        #chat-widget {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            z-index: 20;
+            width: 280px;
+            max-width: 44vw;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        #chat-widget.collapsed #chat-body {
+            display: none;
+        }
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: rgba(30, 41, 59, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #38bdf8;
+        }
+        .chat-toggle-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #cbd5e1;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+        #chat-messages {
+            height: 115px;
+            overflow-y: auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.78rem;
+            line-height: 1.3;
+        }
+        #chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 4px;
+        }
+        .chat-msg {
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .chat-sender {
+            font-weight: 800;
+            margin-right: 4px;
+        }
+        .chat-sys {
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.72rem;
+        }
+        .quick-chat-bar {
+            display: flex;
+            gap: 4px;
+            padding: 4px 6px;
+            background: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-x: auto;
+        }
+        .qc-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .qc-btn:hover {
+            background: #0284c7;
+            border-color: #38bdf8;
+        }
+        .chat-input-row {
+            display: flex;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        #chat-input {
+            flex: 1;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border: none;
+            color: #ffffff;
+            padding: 7px 9px;
+            font-size: 0.78rem;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        #chat-send-btn {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 0 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        #chat-send-btn:hover { background: #0369a1; }
+
         /* UITGEBREID ACTIE KNOPPENPANEEL */
         #action-dock {
             position: absolute;
@@ -411,8 +570,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-width: 62px;
-            height: 52px;
+            min-width: 66px;
+            height: 54px;
             padding: 4px 7px;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.25);
@@ -428,8 +587,8 @@
             filter: brightness(1.3);
         }
         .act-key {
-            font-size: 0.58rem;
-            opacity: 0.8;
+            font-size: 0.56rem;
+            opacity: 0.85;
             background: rgba(0,0,0,0.35);
             padding: 1px 5px;
             border-radius: 4px;
@@ -551,17 +710,43 @@
     <div id="game-container"></div>
     <div id="toast">Gekopieerd!</div>
 
+    <!-- IN-GAME CHATBOX -->
+    <div id="chat-widget">
+        <div class="chat-header">
+            <span>LIVE CHAT (ENTER)</span>
+            <button class="chat-toggle-btn" id="chat-toggle-btn">Verberg</button>
+        </div>
+        <div id="chat-body">
+            <div id="chat-messages">
+                <div class="chat-msg chat-sys">Welkom! Sluit een controller aan of gebruik toetsenbord/touch.</div>
+            </div>
+            <div class="quick-chat-bar">
+                <button class="qc-btn" data-msg="Mooie redding!">Mooie redding!</button>
+                <button class="qc-btn" data-msg="Wat een schot!">Wat een schot!</button>
+                <button class="qc-btn" data-msg="Oeps!">Oeps!</button>
+                <button class="qc-btn" data-msg="GG!">GG!</button>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Typ een bericht..." maxlength="80" autocomplete="off">
+                <button id="chat-send-btn">Stuur</button>
+            </div>
+        </div>
+    </div>
+
     <!-- START MENU SCHERM -->
     <div id="start-menu">
         <div class="menu-card">
             <div class="menu-title">Rocket Ball 3D</div>
-            <div class="menu-subtitle">Online Multiplayer (Meerdere Ballen) + AI Teams & Inf Springen</div>
+            <div class="menu-subtitle">Online Multiplayer (Meerdere Ballen) + Controller Ondersteuning</div>
 
             <!-- ONLINE MULTIPLAYER SECTIE -->
             <div class="mp-panel">
                 <div class="mp-header">
-                    <span class="mp-title">Online Multiplayer (GitHub Pages P2P)</span>
-                    <span class="mp-status" id="mp-status">Verbinden...</span>
+                    <span class="mp-title">Online Multiplayer & Controller</span>
+                    <div class="status-badges">
+                        <span class="gamepad-badge" id="gamepad-status">Geen Controller</span>
+                        <span class="mp-status" id="mp-status">Verbinden...</span>
+                    </div>
                 </div>
                 <div class="mp-grid">
                     <div class="mp-box">
@@ -616,18 +801,20 @@
                 </div>
 
                 <div class="setting-box">
-                    <span class="setting-label">Jouw Bal Kleur</span>
-                    <div class="skin-row" id="opt-skin">
-                        <button class="skin-btn selected" data-color="0x38bdf8" style="background:#38bdf8;"></button>
-                        <button class="skin-btn" data-color="0x4ade80" style="background:#4ade80;"></button>
-                        <button class="skin-btn" data-color="0xfacc15" style="background:#facc15;"></button>
-                        <button class="skin-btn" data-color="0xf43f5e" style="background:#f43f5e;"></button>
-                        <button class="skin-btn" data-color="0xc084fc" style="background:#c084fc;"></button>
+                    <span class="setting-label">Jouw Naam & Bal Kleur</span>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="text" class="name-input" id="player-name-input" value="Speler" maxlength="14" placeholder="Naam...">
+                        <div class="skin-row" id="opt-skin">
+                            <button class="skin-btn selected" data-color="0x38bdf8" style="background:#38bdf8;"></button>
+                            <button class="skin-btn" data-color="0x4ade80" style="background:#4ade80;"></button>
+                            <button class="skin-btn" data-color="0xfacc15" style="background:#facc15;"></button>
+                            <button class="skin-btn" data-color="0xf43f5e" style="background:#f43f5e;"></button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <button class="play-btn" id="start-game-btn">Start Wedstrijd</button>
+            <button class="play-btn" id="start-game-btn">Start Wedstrijd (of druk Start/A)</button>
         </div>
     </div>
 
@@ -659,52 +846,52 @@
 
     <!-- LINKS: VIRTUELE JOYSTICK -->
     <div id="left-controls">
-        <div class="joystick-base" id="joy-base" title="Beweeg bal (of gebruik WASD / Pijltjes)">
+        <div class="joystick-base" id="joy-base" title="Beweeg bal (of gebruik WASD / Controller Stick)">
             <div class="joystick-knob" id="joy-knob"></div>
         </div>
     </div>
 
-    <!-- ONDERAAN: UITGEBREID KNOPPENPANEEL -->
+    <!-- ONDERAAN: UITGEBREID KNOPPENPANEEL (MET CONTROLLER HINTS) -->
     <div id="action-dock">
         <button class="act-btn btn-jump" id="btn-jump">
             <span>INF SPRING</span>
-            <span class="act-key">SPATIE</span>
+            <span class="act-key">SPATIE / A</span>
         </button>
         <button class="act-btn btn-boost" id="btn-boost">
             <span>BOOST</span>
-            <span class="act-key">SHIFT</span>
+            <span class="act-key">SHIFT / B</span>
         </button>
         <button class="act-btn btn-dash" id="btn-dash">
             <span>DASH</span>
-            <span class="act-key">E</span>
+            <span class="act-key">E / X</span>
         </button>
         <button class="act-btn btn-slam" id="btn-slam">
             <span>SLAM</span>
-            <span class="act-key">Q / CTRL</span>
+            <span class="act-key">Q / L1</span>
         </button>
         <button class="act-btn btn-shock" id="btn-shock">
             <span>SCHOKGOLF</span>
-            <span class="act-key">F</span>
+            <span class="act-key">F / R1</span>
         </button>
         <button class="act-btn btn-magnet" id="btn-magnet">
             <span>ZWAARTEKRACHT</span>
-            <span class="act-key">G</span>
+            <span class="act-key">G / D-UP</span>
         </button>
         <button class="act-btn btn-slowmo" id="btn-slowmo">
             <span>SLOW-MO</span>
-            <span class="act-key">C</span>
+            <span class="act-key">C / D-DOWN</span>
         </button>
         <button class="act-btn btn-cam" id="btn-cam">
             <span>CAMERA</span>
-            <span class="act-key">V</span>
+            <span class="act-key">V / Y</span>
         </button>
         <button class="act-btn btn-cam" id="btn-reset">
             <span>RESET BAL</span>
-            <span class="act-key">R</span>
+            <span class="act-key">R / SELECT</span>
         </button>
     </div>
 
-    <!-- GOAL / MATCH END BANNER -->
+    <!-- GOAL / END BANNER -->
     <div id="banner">
         <div id="banner-title">GOAL!</div>
         <div id="banner-sub">Blauw AI heeft gescoord!</div>
@@ -727,7 +914,8 @@
             aiPerTeam: 2,
             aiSpeed: 35,
             matchTime: 180,
-            ballColor: 0x38bdf8
+            ballColor: 0x38bdf8,
+            playerName: 'Speler'
         };
 
         // Arena Afmetingen
@@ -755,9 +943,9 @@
         let peer = null;
         let myRoomCode = '';
         let isHost = true;
-        let hostConn = null; // Als client: verbinding met host
-        let clientConns = {}; // Als host: peerId -> DataConnection
-        let remoteBalls = {}; // peerId -> { pos, vel, color, mesh, ring, light, targetPos }
+        let hostConn = null;
+        let clientConns = {};
+        let remoteBalls = {};
         let netSyncAccum = 0;
 
         // Camera Modes & Orbit
@@ -777,10 +965,20 @@
         let lastTime = 0;
         let timerAccum = 0;
 
-        // Input State
+        // Input & Controller State
         const keys = {};
         let joyInput = { x: 0, y: 0 };
         let btnBoostActive = false;
+
+        // HTML5 Gamepad API State
+        const gamepadState = {
+            connected: false,
+            index: null,
+            moveX: 0,
+            moveY: 0,
+            boostHeld: false,
+            prevButtons: {}
+        };
 
         // --- HELPER: TOAST ---
         function showToast(msg) {
@@ -804,6 +1002,260 @@
                 showToast('Code: ' + text);
             }
             document.body.removeChild(ta);
+        }
+
+        // --- CONTROLLER (GAMEPAD API) SYSTEEM ---
+        function triggerControllerRumble(durationMs = 140, weakMag = 0.4, strongMag = 0.6) {
+            if (!gamepadState.connected || gamepadState.index === null) return;
+            const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+            const gp = gamepads[gamepadState.index];
+            if (gp && gp.vibrationActuator) {
+                gp.vibrationActuator.playEffect('dual-rumble', {
+                    startDelay: 0,
+                    duration: durationMs,
+                    weakMagnitude: weakMag,
+                    strongMagnitude: strongMag
+                }).catch(() => {});
+            }
+        }
+
+        function setupGamepadEvents() {
+            window.addEventListener('gamepadconnected', (e) => {
+                gamepadState.connected = true;
+                gamepadState.index = e.gamepad.index;
+                const badge = document.getElementById('gamepad-status');
+                badge.textContent = 'Controller Verbonden';
+                badge.classList.add('connected');
+                showToast('Controller verbonden: ' + e.gamepad.id.slice(0, 24));
+                appendChatMessage('', 'Controller verbonden!', 0, true);
+                triggerControllerRumble(180, 0.5, 0.5);
+            });
+
+            window.addEventListener('gamepaddisconnected', (e) => {
+                if (gamepadState.index === e.gamepad.index) {
+                    gamepadState.connected = false;
+                    gamepadState.index = null;
+                    gamepadState.moveX = 0;
+                    gamepadState.moveY = 0;
+                    gamepadState.boostHeld = false;
+                    const badge = document.getElementById('gamepad-status');
+                    badge.textContent = 'Geen Controller';
+                    badge.classList.remove('connected');
+                    showToast('Controller losgekoppeld');
+                }
+            });
+        }
+
+        function pollGamepad(dt) {
+            if (!navigator.getGamepads) return;
+            const gamepads = navigator.getGamepads();
+            let gp = gamepadState.index !== null ? gamepads[gamepadState.index] : null;
+
+            // Zoek automatisch eerste actieve gamepad indien nog niet gekoppeld
+            if (!gp) {
+                for (let i = 0; i < gamepads.length; i++) {
+                    if (gamepads[i] && gamepads[i].connected) {
+                        gp = gamepads[i];
+                        gamepadState.connected = true;
+                        gamepadState.index = i;
+                        const badge = document.getElementById('gamepad-status');
+                        badge.textContent = 'Controller Verbonden';
+                        badge.classList.add('connected');
+                        break;
+                    }
+                }
+            }
+
+            if (!gp) return;
+
+            const deadzone = 0.16;
+            const applyDeadzone = (val) => (Math.abs(val) < deadzone ? 0 : val);
+
+            // Linker analoge stick (bewegen) + D-pad links/rechts optioneel
+            let lx = applyDeadzone(gp.axes[0] || 0);
+            let ly = applyDeadzone(gp.axes[1] || 0);
+            if (gp.buttons[14]?.pressed) lx = -1;
+            if (gp.buttons[15]?.pressed) lx = 1;
+            gamepadState.moveX = lx;
+            gamepadState.moveY = ly;
+
+            // Rechter analoge stick (camera 360 graden draaien)
+            const rx = applyDeadzone(gp.axes[2] || 0);
+            const ry = applyDeadzone(gp.axes[3] || 0);
+            if (rx !== 0 || ry !== 0) {
+                camYaw -= rx * 2.6 * dt;
+                camPitch = THREE.MathUtils.clamp(camPitch + ry * 1.8 * dt, 0.08, 1.25);
+            }
+
+            // Helper voor eenmalige knopdruk (edge detection)
+            const isJustPressed = (btnIdx) => {
+                const pressed = !!(gp.buttons[btnIdx] && gp.buttons[btnIdx].pressed);
+                const wasPressed = !!gamepadState.prevButtons[btnIdx];
+                gamepadState.prevButtons[btnIdx] = pressed;
+                return pressed && !wasPressed;
+            };
+
+            // Als menu open is: Start (9) of A/Kruisje (0) start het spel
+            if (isMenuOpen) {
+                if (isJustPressed(9) || isJustPressed(0)) {
+                    startNewMatch(false);
+                }
+                return;
+            }
+
+            // Als game over is: Start (9) of A/Kruisje (0) herstart
+            if (isGameOver) {
+                if (isJustPressed(9) || isJustPressed(0)) {
+                    startNewMatch(false);
+                }
+                return;
+            }
+
+            // Standard Gamepad Mapping (Xbox / PlayStation / Switch):
+            // 0 = A / Kruisje -> Oneindig Springen
+            if (isJustPressed(0)) {
+                actionInfiniteJump();
+            }
+
+            // 1 = B / Rondje of 7 = R2/RT -> Boost (vasthouden)
+            const bHeld = !!(gp.buttons[1]?.pressed || gp.buttons[7]?.pressed);
+            gamepadState.boostHeld = bHeld;
+
+            // 2 = X / Vierkantje -> Dash
+            if (isJustPressed(2)) {
+                actionDash();
+            }
+
+            // 3 = Y / Driehoekje -> Camera wisselen
+            if (isJustPressed(3)) {
+                actionSwitchCamera();
+            }
+
+            // 4 = L1/LB of 6 = L2/LT -> Slam
+            if (isJustPressed(4) || isJustPressed(6)) {
+                actionSlam();
+            }
+
+            // 5 = R1/RB -> Schokgolf
+            if (isJustPressed(5)) {
+                actionShockwave();
+            }
+
+            // 12 = D-Pad Omhoog -> Zwaartekracht toggle
+            if (isJustPressed(12)) {
+                actionToggleGravity();
+            }
+
+            // 13 = D-Pad Omlaag -> Slow-Mo toggle
+            if (isJustPressed(13)) {
+                actionToggleSlowMo();
+            }
+
+            // 8 = Select / Share -> Reset Bal
+            if (isJustPressed(8)) {
+                resetPositions();
+            }
+
+            // 9 = Start / Options -> Open Menu
+            if (isJustPressed(9)) {
+                isMenuOpen = true;
+                document.getElementById('start-menu').classList.remove('hidden');
+            }
+        }
+
+        // --- IN-GAME CHAT SYSTEEM ---
+        function colorHexToCss(hexNum) {
+            return '#' + (hexNum || 0x38bdf8).toString(16).padStart(6, '0');
+        }
+
+        function appendChatMessage(sender, text, colorHex, isSystem = false) {
+            const box = document.getElementById('chat-messages');
+            const line = document.createElement('div');
+            line.className = isSystem ? 'chat-msg chat-sys' : 'chat-msg';
+
+            if (isSystem) {
+                line.textContent = text;
+            } else {
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'chat-sender';
+                nameSpan.style.color = colorHexToCss(colorHex);
+                nameSpan.textContent = sender + ':';
+
+                const msgSpan = document.createElement('span');
+                msgSpan.textContent = text;
+
+                line.appendChild(nameSpan);
+                line.appendChild(msgSpan);
+            }
+
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+
+            while (box.children.length > 40) {
+                box.removeChild(box.firstChild);
+            }
+        }
+
+        function sendChatMessage(rawText) {
+            const clean = rawText.trim();
+            if (!clean) return;
+
+            const nameInput = document.getElementById('player-name-input');
+            const senderName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : config.playerName;
+            config.playerName = senderName;
+
+            appendChatMessage(senderName, clean, config.ballColor, false);
+
+            const packet = {
+                type: 'chat_msg',
+                sender: senderName,
+                text: clean,
+                color: config.ballColor
+            };
+
+            if (!isHost && hostConn && hostConn.open) {
+                hostConn.send(packet);
+            } else if (isHost) {
+                Object.values(clientConns).forEach(c => {
+                    if (c.open) c.send(packet);
+                });
+            }
+        }
+
+        function setupChatEvents() {
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const toggleBtn = document.getElementById('chat-toggle-btn');
+            const widget = document.getElementById('chat-widget');
+
+            sendBtn.addEventListener('click', () => {
+                sendChatMessage(chatInput.value);
+                chatInput.value = '';
+                chatInput.blur();
+            });
+
+            chatInput.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendChatMessage(chatInput.value);
+                    chatInput.value = '';
+                    chatInput.blur();
+                } else if (e.key === 'Escape') {
+                    chatInput.blur();
+                }
+            });
+
+            document.querySelectorAll('.qc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sendChatMessage(btn.dataset.msg);
+                });
+            });
+
+            toggleBtn.addEventListener('click', () => {
+                widget.classList.toggle('collapsed');
+                toggleBtn.textContent = widget.classList.contains('collapsed') ? 'Toon' : 'Verberg';
+            });
         }
 
         // --- INITIALISATIE ---
@@ -830,6 +1282,8 @@
             spawnAICars();
             setupMenuEvents();
             setupGameEvents();
+            setupGamepadEvents();
+            setupChatEvents();
             initMultiplayer();
 
             lastTime = performance.now();
@@ -860,7 +1314,6 @@
                 document.getElementById('mp-status').textContent = 'Online Klaar';
                 updateLobbyUI();
 
-                // Check of er een ?room=CODE in de URL staat (handig voor gedeelde GitHub Pages links)
                 const params = new URLSearchParams(window.location.search);
                 const autoRoom = params.get('room');
                 if (autoRoom && autoRoom.toUpperCase() !== myRoomCode) {
@@ -870,7 +1323,6 @@
             });
 
             peer.on('connection', (conn) => {
-                // Iemand joint onze kamer (wij zijn Host)
                 if (!isHost) {
                     conn.close();
                     return;
@@ -878,7 +1330,7 @@
                 setupHostConnection(conn);
             });
 
-            peer.on('error', (err) => {
+            peer.on('error', () => {
                 document.getElementById('mp-status').textContent = 'Netwerk Fout';
                 showToast('Verbinding mislukt: controleer de kamercode');
             });
@@ -890,8 +1342,8 @@
                 addOrUpdateRemoteBall(conn.peer, { x: 0, y: 2.2, z: 0, color: 0x4ade80 });
                 updateLobbyUI();
                 showToast('Nieuwe speler (bal) gejoind!');
+                appendChatMessage('', 'Een nieuwe speler is de kamer binnengekomen.', 0, true);
 
-                // Stuur huidige wedstrijdinstellingen & status direct naar de nieuwe speler
                 conn.send({
                     type: 'welcome',
                     config: config,
@@ -911,6 +1363,7 @@
                 removeRemoteBall(conn.peer);
                 updateLobbyUI();
                 showToast('Een speler heeft de kamer verlaten');
+                appendChatMessage('', 'Een speler heeft de kamer verlaten.', 0, true);
             });
         }
 
@@ -921,7 +1374,6 @@
             document.getElementById('mp-status').textContent = 'Verbinden...';
             isHost = false;
 
-            // Sluit eventuele oude verbindingen
             if (hostConn) hostConn.close();
             Object.values(clientConns).forEach(c => c.close());
             clientConns = {};
@@ -934,6 +1386,7 @@
                 addOrUpdateRemoteBall(hostConn.peer, { x: 0, y: 2.2, z: 0, color: 0x38bdf8 });
                 updateLobbyUI();
                 showToast('Verbonden met kamer ' + cleanCode + '!');
+                appendChatMessage('', 'Verbonden met kamer ' + cleanCode + '!', 0, true);
             });
 
             hostConn.on('data', (data) => {
@@ -970,18 +1423,24 @@
                 Object.assign(config, data.config);
                 startNewMatch(true);
             } else if (data.type === 'ball_state') {
-                // Update positie van andere speler
                 addOrUpdateRemoteBall(senderId, data);
+            } else if (data.type === 'chat_msg') {
+                appendChatMessage(data.sender || 'Speler', data.text, data.color, false);
+                if (isHost) {
+                    Object.entries(clientConns).forEach(([pid, c]) => {
+                        if (pid !== senderId && c.open) {
+                            c.send(data);
+                        }
+                    });
+                }
             } else if (data.type === 'world_state' && !isHost) {
-                // Client ontvangt de gesynchroniseerde wereld van de Host (AI auto's, scores, andere ballen)
                 if (data.balls) {
                     const activeIds = new Set();
                     Object.entries(data.balls).forEach(([pid, bData]) => {
-                        if (pid === peer.id) return; // Sla eigen bal over
+                        if (pid === peer.id) return;
                         activeIds.add(pid);
                         addOrUpdateRemoteBall(pid, bData);
                     });
-                    // Verwijder ballen die niet meer in de lijst staan
                     Object.keys(remoteBalls).forEach(pid => {
                         if (!activeIds.has(pid)) removeRemoteBall(pid);
                     });
@@ -1013,7 +1472,6 @@
         function addOrUpdateRemoteBall(pid, bData) {
             let rb = remoteBalls[pid];
             if (!rb) {
-                // Maak een nieuwe 3D bal voor deze online speler
                 const geo = new THREE.IcosahedronGeometry(ball.radius, 2);
                 const mat = new THREE.MeshStandardMaterial({
                     color: 0xffffff,
@@ -1039,13 +1497,15 @@
                     light,
                     targetPos: new THREE.Vector3(bData.x || 0, bData.y || 2.2, bData.z || 0),
                     vel: new THREE.Vector3(bData.vx || 0, bData.vy || 0, bData.vz || 0),
-                    color: bData.color || 0x4ade80
+                    color: bData.color || 0x4ade80,
+                    name: bData.name || 'Speler'
                 };
                 mesh.position.copy(rb.targetPos);
                 remoteBalls[pid] = rb;
             } else {
                 rb.targetPos.set(bData.x, bData.y, bData.z);
                 rb.vel.set(bData.vx || 0, bData.vy || 0, bData.vz || 0);
+                if (bData.name) rb.name = bData.name;
                 if (bData.color && rb.color !== bData.color) {
                     rb.color = bData.color;
                     rb.ring.material.color.setHex(bData.color);
@@ -1069,9 +1529,9 @@
             const totalBalls = 1 + Object.keys(remoteBalls).length;
             const listEl = document.getElementById('player-list');
             let html = `<span>Ballen in lobby (${totalBalls}):</span>`;
-            html += `<span class="player-pill">Jij (${isHost ? 'Host' : 'Gast'})</span>`;
-            Object.keys(remoteBalls).forEach((_, idx) => {
-                html += `<span class="player-pill" style="border-color:#4ade80; color:#4ade80;">Speler #${idx + 2}</span>`;
+            html += `<span class="player-pill">${config.playerName} (${isHost ? 'Host' : 'Gast'})</span>`;
+            Object.values(remoteBalls).forEach((rb, idx) => {
+                html += `<span class="player-pill" style="border-color:#4ade80; color:#4ade80;">${rb.name || ('Speler #' + (idx + 2))}</span>`;
             });
             listEl.innerHTML = html;
 
@@ -1081,7 +1541,7 @@
         function broadcastNetwork(dt) {
             if (!peer || !peer.open) return;
             netSyncAccum += dt;
-            if (netSyncAccum < 0.033) return; // ~30 updates per seconde
+            if (netSyncAccum < 0.033) return;
             netSyncAccum = 0;
 
             const myState = {
@@ -1092,7 +1552,8 @@
                 vx: ball.vel.x,
                 vy: ball.vel.y,
                 vz: ball.vel.z,
-                color: config.ballColor
+                color: config.ballColor,
+                name: config.playerName
             };
 
             if (!isHost && hostConn && hostConn.open) {
@@ -1101,7 +1562,6 @@
                 const conns = Object.values(clientConns);
                 if (conns.length === 0) return;
 
-                // Verzamel alle ballen (Host + alle Clients)
                 const allBalls = {};
                 allBalls[peer.id] = myState;
                 Object.entries(remoteBalls).forEach(([pid, rb]) => {
@@ -1112,7 +1572,8 @@
                         vx: rb.vel.x,
                         vy: rb.vel.y,
                         vz: rb.vel.z,
-                        color: rb.color
+                        color: rb.color,
+                        name: rb.name
                     };
                 });
 
@@ -1391,7 +1852,6 @@
         }
 
         function resetPositions() {
-            // Geef elke speler een iets verschoven startpositie als er meerdere ballen zijn
             const offset = isHost ? -3 : 3;
             const hasOthers = Object.keys(remoteBalls).length > 0;
             ball.pos.set(hasOthers ? offset : 0, ball.radius, 0);
@@ -1428,6 +1888,7 @@
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = 22;
             spawnParticles(ball.pos, config.ballColor, 12, 0.8);
+            triggerControllerRumble(70, 0.2, 0.3);
         }
 
         function actionDash() {
@@ -1439,12 +1900,14 @@
             ball.vel.addScaledVector(dir, 38);
             ball.vel.y = Math.max(ball.vel.y, 6);
             spawnParticles(ball.pos, 0x34d399, 16, 1.1);
+            triggerControllerRumble(110, 0.4, 0.5);
         }
 
         function actionSlam() {
             if (isMenuOpen || isGoalPause || isGameOver) return;
             ball.vel.y = -48;
             spawnParticles(ball.pos, 0xf87171, 14, 0.9);
+            triggerControllerRumble(130, 0.3, 0.7);
         }
 
         function actionShockwave() {
@@ -1454,13 +1917,12 @@
             shockwaveMesh.scale.set(1, 1, 1);
             shockwaveMesh.material.opacity = 0.9;
             spawnParticles(ball.pos, 0xa78bfa, 25, 1.3);
+            triggerControllerRumble(220, 0.7, 0.9);
 
-            // Stuur schokgolf naar peers
             const swData = { type: 'shockwave', x: ball.pos.x, y: ball.pos.y, z: ball.pos.z };
             if (!isHost && hostConn && hostConn.open) hostConn.send(swData);
             if (isHost) Object.values(clientConns).forEach(c => { if (c.open) c.send(swData); });
 
-            // Duw AI auto's weg
             cars.forEach(car => {
                 const diff = car.pos.clone().sub(ball.pos);
                 diff.y = 0;
@@ -1472,7 +1934,6 @@
                 }
             });
 
-            // Duw andere spelers-ballen weg!
             Object.values(remoteBalls).forEach(rb => {
                 const diff = rb.mesh.position.clone().sub(ball.pos);
                 const dist = diff.length();
@@ -1516,6 +1977,11 @@
                 forwardInput = -joyInput.y;
             }
 
+            if (Math.abs(gamepadState.moveX) > 0 || Math.abs(gamepadState.moveY) > 0) {
+                rightInput = gamepadState.moveX;
+                forwardInput = -gamepadState.moveY;
+            }
+
             const forwardDir = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
             const rightDir = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
 
@@ -1523,13 +1989,14 @@
                 .addScaledVector(forwardDir, forwardInput)
                 .addScaledVector(rightDir, rightInput);
 
-            if (moveDir.lengthSq() > 0) moveDir.normalize();
+            if (moveDir.lengthSq() > 1) moveDir.normalize();
             return moveDir;
         }
 
         // --- UPDATE LOGICA ---
         function update(rawDt) {
-            // Interpoleer andere online ballen altijd soepel
+            pollGamepad(rawDt);
+
             Object.values(remoteBalls).forEach(rb => {
                 rb.mesh.position.lerp(rb.targetPos, 0.35);
                 rb.mesh.rotation.x += rb.vel.z * rawDt * 0.4;
@@ -1547,7 +2014,6 @@
 
             const dt = ball.slowMo ? rawDt * 0.45 : rawDt;
 
-            // Klok (Host beheert de tijd)
             if (isHost && !isGoalPause && config.matchTime < 9000) {
                 timerAccum += rawDt;
                 if (timerAccum >= 1) {
@@ -1561,7 +2027,6 @@
                 }
             }
 
-            // Schokgolf animatie
             if (ball.shockwaveTimer > 0) {
                 ball.shockwaveTimer -= rawDt;
                 const progress = 1 - (ball.shockwaveTimer / 0.45);
@@ -1570,9 +2035,8 @@
                 shockwaveMesh.material.opacity = (1 - progress) * 0.8;
             }
 
-            // 1. Speler Besturing
             const moveDir = getMoveDirection();
-            const isBoosting = (keys['ShiftLeft'] || keys['ShiftRight'] || btnBoostActive) && ball.boost > 0;
+            const isBoosting = (keys['ShiftLeft'] || keys['ShiftRight'] || btnBoostActive || gamepadState.boostHeld) && ball.boost > 0;
 
             if (moveDir.lengthSq() > 0) {
                 const accel = isBoosting ? 85 : 48;
@@ -1592,7 +2056,6 @@
                 ball.boost = Math.min(100, ball.boost + 8 * dt);
             }
 
-            // Zwaartekracht & Weerstand
             const gravity = ball.lowGravity ? 16 : 48;
             ball.vel.y -= gravity * dt;
             ball.vel.x *= Math.pow(0.45, dt);
@@ -1600,7 +2063,6 @@
 
             ball.pos.addScaledVector(ball.vel, dt);
 
-            // Botsing: Jouw bal tegen andere online ballen!
             Object.values(remoteBalls).forEach(rb => {
                 const otherPos = rb.mesh.position;
                 const diff = ball.pos.clone().sub(otherPos);
@@ -1612,13 +2074,14 @@
                     ball.pos.addScaledVector(normal, overlap * 0.6);
                     ball.vel.addScaledVector(normal, 26);
                     spawnParticles(ball.pos.clone().sub(normal.multiplyScalar(ball.radius)), 0xffffff, 8, 0.7);
+                    triggerControllerRumble(90, 0.4, 0.4);
                 }
             });
 
-            // Vloer botsing
             if (ball.pos.y <= ball.radius) {
                 if (ball.vel.y < -35) {
                     spawnParticles(ball.pos, 0xf87171, 22, 1.2);
+                    triggerControllerRumble(160, 0.6, 0.8);
                 }
                 ball.pos.y = ball.radius;
                 if (ball.vel.y < -4) {
@@ -1631,13 +2094,11 @@
                 ball.onGround = false;
             }
 
-            // Plafond botsing
             if (ball.pos.y > WALL_H + 14) {
                 ball.pos.y = WALL_H + 14;
                 ball.vel.y *= -0.5;
             }
 
-            // Zijwanden botsing
             const halfW = FIELD_W / 2 - ball.radius;
             if (ball.pos.x < -halfW) {
                 ball.pos.x = -halfW;
@@ -1647,7 +2108,6 @@
                 ball.vel.x = -Math.abs(ball.vel.x) * 0.78;
             }
 
-            // Achterwanden & Doelen
             const halfL = FIELD_L / 2 - ball.radius;
             const inGoalMouth = Math.abs(ball.pos.x) < (GOAL_W / 2 - ball.radius * 0.5) && ball.pos.y < GOAL_H;
 
@@ -1667,12 +2127,10 @@
                 }
             }
 
-            // Bal Rotatie
             ballMesh.position.copy(ball.pos);
             ballMesh.rotation.x += ball.vel.z * dt * 0.4;
             ballMesh.rotation.z -= ball.vel.x * dt * 0.4;
 
-            // Boost Pads
             boostPads.forEach(pad => {
                 if (pad.active) {
                     pad.mesh.rotation.y += 2.5 * dt;
@@ -1684,6 +2142,7 @@
                         pad.mesh.visible = false;
                         pad.respawnTimer = 7;
                         spawnParticles(new THREE.Vector3(pad.x, 1.5, pad.z), 0xfacc15, 12);
+                        triggerControllerRumble(80, 0.3, 0.2);
                     }
                 } else {
                     pad.respawnTimer -= dt;
@@ -1694,10 +2153,8 @@
                 }
             });
 
-            // 2. AI Auto's Updaten (Host berekent AI-beweging; iedereen berekent eigen botsing met auto's)
             updateAICars(dt);
 
-            // 3. Particles Updaten
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.life -= dt;
@@ -1737,7 +2194,6 @@
                         car.stunTimer -= dt;
                         car.mesh.rotation.y += 12 * dt;
                     } else {
-                        // AI kiest de dichtstbijzijnde speler-bal op het veld!
                         const targetBallPos = getClosestBallPosition(car.pos);
                         let target = new THREE.Vector3();
                         const attackZ = car.team === 'blue' ? -FIELD_L / 2 : FIELD_L / 2;
@@ -1776,7 +2232,6 @@
                     }
                 }
 
-                // Botsing met JOUW Bal (geldt voor zowel Host als Clients)
                 const carCenter = new THREE.Vector3(car.pos.x, 1.6, car.pos.z);
                 const dist = ball.pos.distanceTo(carCenter);
                 const hitRadius = ball.radius + 2.8;
@@ -1793,6 +2248,7 @@
 
                     const teamColor = car.team === 'blue' ? 0x38bdf8 : 0xfb923c;
                     spawnParticles(ball.pos, teamColor, 16);
+                    triggerControllerRumble(180, 0.7, 0.9);
                 }
             });
         }
@@ -1817,6 +2273,8 @@
             if (isGoalPause) return;
             isGoalPause = true;
 
+            triggerControllerRumble(350, 0.8, 1.0);
+
             if (isHost && !fromNetwork) {
                 Object.values(clientConns).forEach(c => {
                     if (c.open) c.send({ type: 'goal_event', team: scoringTeam });
@@ -1836,6 +2294,7 @@
                 sub.textContent = "Blauw AI heeft gescoord!";
                 banner.style.borderColor = "#38bdf8";
                 spawnParticles(ball.pos, 0x38bdf8, 45);
+                appendChatMessage('', 'GOAL! Blauw AI heeft gescoord!', 0, true);
             } else {
                 scoreOrange++;
                 document.getElementById('score-orange').textContent = scoreOrange;
@@ -1844,6 +2303,7 @@
                 sub.textContent = "Oranje AI heeft gescoord!";
                 banner.style.borderColor = "#fb923c";
                 spawnParticles(ball.pos, 0xfb923c, 45);
+                appendChatMessage('', 'GOAL! Oranje AI heeft gescoord!', 0, true);
             }
 
             cars.forEach(c => {
@@ -1923,6 +2383,12 @@
             bindOptionGroup('opt-ai-speed', 'aiSpeed');
             bindOptionGroup('opt-time', 'matchTime');
 
+            const nameInput = document.getElementById('player-name-input');
+            nameInput.addEventListener('input', () => {
+                config.playerName = nameInput.value.trim() || 'Speler';
+                updateLobbyUI();
+            });
+
             const skinBtns = document.querySelectorAll('.skin-btn');
             skinBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1934,7 +2400,6 @@
                 });
             });
 
-            // Kopieer kamercode & GitHub Pages deelbare link
             document.getElementById('copy-code-btn').addEventListener('click', () => {
                 copyTextFallback(myRoomCode);
             });
@@ -1945,7 +2410,6 @@
                 copyTextFallback(url.toString());
             });
 
-            // Join kamer knop
             document.getElementById('join-btn').addEventListener('click', () => {
                 const code = document.getElementById('join-code-input').value;
                 connectToHost(code);
@@ -2020,6 +2484,19 @@
 
             window.addEventListener('keydown', e => {
                 if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+                if (e.code === 'Enter') {
+                    e.preventDefault();
+                    const widget = document.getElementById('chat-widget');
+                    const toggleBtn = document.getElementById('chat-toggle-btn');
+                    if (widget.classList.contains('collapsed')) {
+                        widget.classList.remove('collapsed');
+                        toggleBtn.textContent = 'Verberg';
+                    }
+                    document.getElementById('chat-input').focus();
+                    return;
+                }
+
                 if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
                     e.preventDefault();
                 }
@@ -2144,3 +2621,5 @@
     </script>
 </body>
 </html>
+
+
