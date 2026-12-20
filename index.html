@@ -644,7 +644,7 @@
             let angleDiff = desiredAngle - car.angle;
             while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
             while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-            
+
             car.angle += Math.sign(angleDiff) * Math.min(Math.abs(angleDiff), car.turnSpeed);
 
             // Gas geven (en boosten als rechte lijn naar bal)
